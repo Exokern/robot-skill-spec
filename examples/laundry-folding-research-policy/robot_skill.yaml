@@ -1,0 +1,65 @@
+schema_version: "0.1"
+id: "com.exokern.examples.laundry-folding-research-policy"
+name: "Laundry Folding Research Policy Template"
+summary: "Research-oriented folding policy scaffold for deformable-object manipulation experiments."
+version: "0.1.0"
+
+source:
+  type: "paper"
+  url: "https://example.com/papers/laundry-folding-policy"
+
+package:
+  type: "template"
+  license: "Apache-2.0"
+  languages: ["python"]
+  frameworks: ["pytorch"]
+
+task:
+  categories: ["folding", "laundry"]
+  contact_rich: false
+  objects: ["cloth", "shirt", "towel"]
+
+compatibility:
+  robots:
+    - vendor: "custom"
+      models: ["dual_arm_research_platform"]
+      notes: "Embodiment is research-specific; treat other robots as template-only unless adapted."
+  grippers:
+    - vendor: "custom"
+      models: ["soft_parallel_jaw"]
+      required: false
+  sensors:
+    - type: "rgb_camera"
+      models: ["overhead_rgb"]
+      required: true
+  runtimes: ["pytorch", "python_sdk"]
+
+inputs:
+  - name: "rgb_observation"
+    type: "image"
+  - name: "cloth_keypoints"
+    type: "float_array"
+
+outputs:
+  - name: "pick_place_action"
+    type: "pose_pair"
+
+artifacts:
+  - type: "model"
+    path: "models/folding_policy.pt"
+    optional: true
+  - type: "config"
+    path: "config/research_setup.yaml"
+    optional: false
+
+safety:
+  real_robot_motion: true
+  risk_grade: "medium"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  notes: "Research template. Does not imply compatibility with industrial laundry systems."
+
+verification:
+  level: "ai_indexed"
+  notes: "Example metadata only. Owner confirmation and testing evidence are missing."
+  evidence: []

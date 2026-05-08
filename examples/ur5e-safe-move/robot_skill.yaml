@@ -1,0 +1,59 @@
+schema_version: "0.1"
+id: "com.exokern.examples.ur5e-safe-move"
+name: "UR5e Safe Move Skill"
+summary: "Conservative ROS 2 motion template for UR5e dry-run joint moves."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/example/ur5e-safe-move"
+
+package:
+  type: "skill_pack"
+  license: "Apache-2.0"
+  languages: ["python"]
+  frameworks: ["ros2"]
+
+task:
+  categories: ["teleoperation"]
+  contact_rich: false
+  objects: []
+
+compatibility:
+  robots:
+    - vendor: "universal_robots"
+      models: ["ur5e"]
+      required_dof: 6
+  grippers: []
+  sensors: []
+  runtimes: ["ros2"]
+
+inputs:
+  - name: "target_joint_position"
+    type: "float_array"
+    dimension: 6
+
+outputs:
+  - name: "joint_trajectory"
+    type: "trajectory"
+
+artifacts:
+  - type: "ros_launch"
+    path: "launch/safe_move.launch.py"
+    optional: true
+  - type: "config"
+    path: "config/speed_limits.yaml"
+    optional: false
+
+safety:
+  real_robot_motion: true
+  risk_grade: "medium"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  max_speed_scale: 0.15
+  notes: "Example manifest only. Run local safety review before any robot motion."
+
+verification:
+  level: "owner_confirmed"
+  notes: "Example metadata. Not a safety certification."
+  evidence: []

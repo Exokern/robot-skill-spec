@@ -1,0 +1,41 @@
+{
+  "name": "@exokern/robot-skill-spec",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Open metadata format and reference validator for robot skills, policies, model packs, datasets, and configuration packs.",
+  "license": "Apache-2.0",
+  "bin": {
+    "robot-skill": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tools/validator/tsconfig.json",
+    "validate": "node dist/cli.js validate",
+    "test": "npm run build && node dist/cli.js validate examples/ur5e-safe-move/robot_skill.yaml && node dist/cli.js validate examples/ur10e-gear-insertion-template/robot_skill.yaml && node dist/cli.js validate examples/realsense-object-pose-config/robot_skill.yaml && node dist/cli.js validate examples/laundry-folding-research-policy/robot_skill.yaml"
+  },
+  "keywords": [
+    "robotics",
+    "ros2",
+    "isaac-lab",
+    "robot-skills",
+    "metadata",
+    "schema",
+    "yaml"
+  ],
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}
