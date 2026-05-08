@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "build": "tsc -p tools/validator/tsconfig.json",
+    "prepack": "npm run build",
     "validate": "node dist/cli.js validate",
     "test": "npm run build && node dist/cli.js validate examples/ur5e-safe-move/robot_skill.yaml && node dist/cli.js validate examples/ur10e-gear-insertion-template/robot_skill.yaml && node dist/cli.js validate examples/realsense-object-pose-config/robot_skill.yaml && node dist/cli.js validate examples/laundry-folding-research-policy/robot_skill.yaml"
   },
