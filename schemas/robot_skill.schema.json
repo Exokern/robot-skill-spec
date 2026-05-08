@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.exokern.com/schemas/robot_skill.schema.json",
+  "title": "EXOKERN Robot Skill Manifest",
+  "description": "Metadata manifest for robot skills, policies, model packs, datasets, and configuration packs. This schema describes compatibility and verification metadata; it does not execute or certify robot code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "summary",
+    "version",
+    "package",
+    "task",
+    "compatibility",
+    "inputs",
+    "outputs",
+    "artifacts",
+    "safety",
+    "verification"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]+$",
+      "description": "Stable package-style identifier, for example org.example.ur5e.safe-move."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-.+][0-9A-Za-z.-]+)?$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["github", "upload", "paper", "external"]
+        },
+        "url": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "license"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/package_type"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": []
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["categories", "contact_rich"],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task_category"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "contact_rich": {
+          "type": "boolean"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": []
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["robots", "grippers", "sensors", "runtimes"],
+      "properties": {
+        "robots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/robot_requirement"
+          }
+        },
+        "grippers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gripper_requirement"
+          }
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sensor_requirement"
+          }
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/runtime"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/io_signal"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/io_signal"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real_robot_motion",
+        "risk_grade",
+        "requires_operator_confirmation",
+        "dry_run_required"
+      ],
+      "properties": {
+        "real_robot_motion": {
+          "type": "boolean"
+        },
+        "risk_grade": {
+          "$ref": "#/$defs/risk_grade"
+        },
+        "requires_operator_confirmation": {
+          "type": "boolean"
+        },
+        "dry_run_required": {
+          "type": "boolean"
+        },
+        "max_speed_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "notes"],
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/verification_level"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_link"
+          },
+          "default": []
+        }
+      }
+    }
+  },
+  "$defs": {
+    "package_type": {
+      "enum": ["skill_pack", "model_pack", "config_pack", "dataset", "tutorial", "template"]
+    },
+    "task_category": {
+      "enum": [
+        "insertion",
+        "assembly",
+        "pick_place",
+        "folding",
+        "laundry",
+        "navigation",
+        "perception",
+        "calibration",
+        "inspection",
+        "grasping",
+        "teleoperation",
+        "simulation",
+        "dataset",
+        "config"
+      ]
+    },
+    "robot_vendor": {
+      "enum": ["universal_robots", "franka", "kuka", "abb", "fanuc", "unitree", "reachy", "custom", "unknown"]
+    },
+    "runtime": {
+      "enum": [
+        "ros2",
+        "isaac_ros",
+        "isaac_lab",
+        "isaac_sim",
+        "moveit",
+        "mujoco",
+        "pybullet",
+        "docker",
+        "python_sdk",
+        "onnx",
+        "pytorch",
+        "unknown"
+      ]
+    },
+    "verification_level": {
+      "enum": [
+        "unverified",
+        "ai_indexed",
+        "manifest_validated",
+        "owner_confirmed",
+        "sim_tested",
+        "lab_tested",
+        "field_tested"
+      ]
+    },
+    "risk_grade": {
+      "enum": ["low", "medium", "high", "contact_rich"]
+    },
+    "robot_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "models"],
+      "properties": {
+        "vendor": {
+          "$ref": "#/$defs/robot_vendor"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_dof": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "gripper_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "models", "required"],
+      "properties": {
+        "vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "sensor_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "models", "required"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "io_signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "path", "optional"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url"],
+      "properties": {
+        "type": {
+          "enum": ["log", "video", "paper", "report", "dataset", "commit", "other"]
+        },
+        "url": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

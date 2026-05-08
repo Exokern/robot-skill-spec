@@ -1,0 +1,73 @@
+schema_version: "0.1"
+id: "com.exokern.examples.ur10e-gear-insertion-template"
+name: "UR10e Gear Insertion Template"
+summary: "Contact-rich gear insertion template for UR10e assembly experiments."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/example/ur10e-gear-insertion-template"
+
+package:
+  type: "template"
+  license: "Apache-2.0"
+  languages: ["python"]
+  frameworks: ["isaac_lab", "ros2"]
+
+task:
+  categories: ["insertion", "assembly"]
+  contact_rich: true
+  objects: ["gear", "shaft"]
+
+compatibility:
+  robots:
+    - vendor: "universal_robots"
+      models: ["ur10e"]
+      required_dof: 6
+      notes: "UR5e should be treated as possibly adaptable, not directly compatible."
+  grippers:
+    - vendor: "robotiq"
+      models: ["2f_140"]
+      required: false
+  sensors:
+    - type: "rgbd_camera"
+      models: ["realsense_d455"]
+      required: true
+  runtimes: ["isaac_lab", "ros2"]
+
+inputs:
+  - name: "target_pose"
+    type: "pose_7d"
+    dimension: 7
+    frame: "base"
+  - name: "rgbd_observation"
+    type: "rgbd_image"
+
+outputs:
+  - name: "delta_joint_position"
+    type: "float_array"
+    dimension: 6
+
+artifacts:
+  - type: "config"
+    path: "config/task.yaml"
+    optional: false
+  - type: "model"
+    path: "models/policy.onnx"
+    optional: true
+
+safety:
+  real_robot_motion: true
+  risk_grade: "contact_rich"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  max_speed_scale: 0.1
+  notes: "Contact-rich template. Treat as template-only without local simulation and hardware review."
+
+verification:
+  level: "sim_tested"
+  notes: "Example assumes simulation evidence only."
+  evidence:
+    - type: "report"
+      url: "https://example.com/reports/ur10e-gear-insertion-sim"
+      notes: "Placeholder evidence URL for example structure."
