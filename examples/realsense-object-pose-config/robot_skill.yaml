@@ -91,10 +91,8 @@ safety:
   assumptions:
     - "Camera intrinsics and frame names match the target ROS graph."
     - "Downstream motion code performs its own validation."
-
-safety_assumptions:
-  - "This config pack does not command robot motion."
-  - "Pose consumers validate frames and confidence before using outputs for motion."
+    - "This config pack does not command robot motion."
+    - "Pose consumers validate frames and confidence before using outputs for motion."
 
 verification:
   level: "manifest_validated"
@@ -110,6 +108,7 @@ out_of_scope_use:
   - "Safety certification for perception-guided manipulation"
 
 quickstart:
+  mode: "documentation_only"
   path: "config/realsense_pose.yaml"
   commands: []
   notes: "Start by comparing the declared camera topics and frames against your ROS 2 graph."

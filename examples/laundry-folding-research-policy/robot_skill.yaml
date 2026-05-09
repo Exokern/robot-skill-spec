@@ -83,10 +83,8 @@ safety:
   assumptions:
     - "Human review is required before adapting this policy to any robot."
     - "Workspace, garment type, and gripper assumptions are experimentally controlled."
-
-safety_assumptions:
-  - "Treat the policy as research metadata until owner confirmation and test evidence exist."
-  - "Do not infer industrial laundry compatibility from this template."
+    - "Treat the policy as research metadata until owner confirmation and test evidence exist."
+    - "Do not infer industrial laundry compatibility from this template."
 
 verification:
   level: "ai_indexed"
@@ -104,6 +102,7 @@ out_of_scope_use:
   - "General-purpose folding across unknown garments"
 
 quickstart:
+  mode: "documentation_only"
   path: "config/research_setup.yaml"
   commands: []
   notes: "Review the research setup config before treating the model artifact as runnable."

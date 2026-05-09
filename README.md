@@ -72,16 +72,19 @@ Hardware tested: not_tested
 ROS interfaces: 3
 Risk: medium
 Verification: owner_confirmed
+Skill card completeness: 100%
+Missing full-card fields: none
 ```
 
 ## Minimal Manifest
+
+The schema accepts a minimum manifest for indexing. This keeps lightweight community submissions possible.
 
 ```yaml
 schema_version: "0.1"
 id: "org.example.ur5e.safe-move"
 name: "UR5e Safe Move Skill"
 summary: "Conservative ROS 2 motion template for UR5e dry-run joint moves."
-what_it_does: "Accepts a bounded UR5e joint target and prepares a conservative ROS 2 trajectory path for dry-run review before any real robot motion."
 version: "0.1.0"
 
 package:
@@ -100,6 +103,18 @@ compatibility:
   grippers: []
   sensors: []
   runtimes: ["ros2"]
+
+verification:
+  level: "owner_confirmed"
+  notes: "Example manifest only. Not a safety certification."
+```
+
+## Full Skill Card
+
+A full skill card is expected for owner-confirmed listings and quickstart candidates. The validator reports completeness without rejecting minimum manifests.
+
+```yaml
+what_it_does: "Accepts a bounded UR5e joint target and prepares a conservative ROS 2 trajectory path for dry-run review before any real robot motion."
 
 required_hardware:
   - "Universal Robots UR5e controller"
@@ -134,13 +149,8 @@ safety:
   risk_grade: "medium"
   requires_operator_confirmation: true
   dry_run_required: true
-
-safety_assumptions:
-  - "Operator reviews the target and speed limits before enabling hardware."
-
-verification:
-  level: "owner_confirmed"
-  notes: "Example manifest only. Not a safety certification."
+  assumptions:
+    - "Operator reviews the target and speed limits before enabling hardware."
 
 known_limitations:
   - "No simulator scene or hardware evidence is bundled with this example."
@@ -150,10 +160,13 @@ out_of_scope_use:
   - "Autonomous production motion"
 
 quickstart:
+  mode: "dry_run_only"
   path: "launch/safe_move.launch.py"
   commands: []
   notes: "Start from the launch file and keep the robot in dry-run or low-speed review mode."
 ```
+
+Compatibility fields are machine-readable matching inputs. `required_hardware` is a human-readable setup checklist; repeat critical setup items there even when a gripper or sensor is already represented structurally under `compatibility`.
 
 ## Contribution Focus
 

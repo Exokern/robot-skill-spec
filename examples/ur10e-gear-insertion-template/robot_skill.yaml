@@ -103,11 +103,9 @@ safety:
   assumptions:
     - "Fixture geometry and camera extrinsics match the simulation setup."
     - "Force, collision, and recovery limits are reviewed before any hardware attempt."
-
-safety_assumptions:
-  - "Simulation pass is required before hardware."
-  - "Operator keeps the cell supervised during any contact-rich trial."
-  - "Insertion forces and stop conditions are bounded locally."
+    - "Simulation pass is required before hardware."
+    - "Operator keeps the cell supervised during any contact-rich trial."
+    - "Insertion forces and stop conditions are bounded locally."
 
 verification:
   level: "sim_tested"
@@ -128,6 +126,7 @@ out_of_scope_use:
   - "Hardware execution without fresh simulation and safety review"
 
 quickstart:
+  mode: "simulation_only"
   path: "config/task.yaml"
   commands:
     - "python train.py --task ur10e_gear_insertion"

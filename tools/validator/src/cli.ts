@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
 interface RobotSkillManifest {
+  what_it_does?: string;
   package?: {
     type?: string;
   };
@@ -26,9 +27,11 @@ interface RobotSkillManifest {
   required_hardware?: string[];
   simulation_support?: {
     supported?: boolean;
+    notes?: string;
   };
   hardware_tested?: {
     status?: string;
+    notes?: string;
   };
   ros_interfaces?: {
     topics?: unknown[];
@@ -37,9 +40,17 @@ interface RobotSkillManifest {
   };
   safety?: {
     risk_grade?: string;
+    assumptions?: string[];
   };
   verification?: {
     level?: string;
+    evidence?: unknown[];
+  };
+  known_limitations?: string[];
+  out_of_scope_use?: string[];
+  quickstart?: {
+    mode?: string;
+    path?: string;
   };
 }
 
@@ -100,7 +111,37 @@ function rosInterfaceCount(manifest: RobotSkillManifest): number {
   );
 }
 
+function hasText(value: unknown): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function hasItems(value: unknown[] | undefined): boolean {
+  return Array.isArray(value) && value.length > 0;
+}
+
+function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number; missing: string[] } {
+  const checks: Array<[string, boolean]> = [
+    ["what_it_does", hasText(manifest.what_it_does)],
+    ["required_hardware", hasItems(manifest.required_hardware)],
+    ["simulation_support", typeof manifest.simulation_support?.supported === "boolean" && hasText(manifest.simulation_support?.notes)],
+    ["hardware_tested", hasText(manifest.hardware_tested?.status) && hasText(manifest.hardware_tested?.notes)],
+    ["ros_interfaces", rosInterfaceCount(manifest) > 0],
+    ["safety.assumptions", hasItems(manifest.safety?.assumptions)],
+    ["known_limitations", hasItems(manifest.known_limitations)],
+    ["out_of_scope_use", hasItems(manifest.out_of_scope_use)],
+    ["quickstart.mode", hasText(manifest.quickstart?.mode)],
+    ["quickstart.path", hasText(manifest.quickstart?.path)],
+    ["verification evidence", hasItems(manifest.verification?.evidence) || ["owner_confirmed", "sim_tested", "lab_tested", "field_tested"].includes(manifest.verification?.level ?? "")],
+  ];
+  const passed = checks.filter(([, ok]) => ok).length;
+  return {
+    percent: Math.round((passed / checks.length) * 100),
+    missing: checks.filter(([, ok]) => !ok).map(([label]) => label),
+  };
+}
+
 function printSummary(manifest: RobotSkillManifest): void {
+  const completeness = skillCardCompleteness(manifest);
   process.stdout.write(`Package type: ${manifest.package?.type ?? "unknown"}
 Task categories: ${manifest.task?.categories?.join(", ") || "none declared"}
 Robot models: ${robotModels(manifest)}
@@ -110,6 +151,8 @@ Hardware tested: ${manifest.hardware_tested?.status ?? "unknown"}
 ROS interfaces: ${rosInterfaceCount(manifest)}
 Risk: ${manifest.safety?.risk_grade ?? "unknown"}
 Verification: ${manifest.verification?.level ?? "unknown"}
+Skill card completeness: ${completeness.percent}%
+Missing full-card fields: ${completeness.missing.length ? completeness.missing.join(", ") : "none"}
 `);
 }
 

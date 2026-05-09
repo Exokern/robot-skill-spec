@@ -2,9 +2,13 @@
 
 This spec is meant to make robot skills easier to describe and review.
 
+## Minimum Manifests
+
+The schema is intentionally light enough for indexing. A minimum manifest needs identity, summary, package, task, compatibility, and verification metadata. Use this when a maintainer or curator only has enough information to make the skill searchable.
+
 ## Good Submissions
 
-A good manifest:
+A full skill-card manifest:
 
 - explains what the skill does in `what_it_does`
 - names the exact robot model when known
@@ -14,8 +18,10 @@ A good manifest:
 - distinguishes simulation-only evidence from real hardware evidence
 - identifies model, config, launch, and dataset artifacts
 - marks contact-rich and real-robot-motion packages conservatively
-- names known limitations, out-of-scope use, safety assumptions, and a quickstart path
+- names known limitations, out-of-scope use, `safety.assumptions`, and a quickstart path
 - avoids broad compatibility claims
+
+Full skill-card completeness should gate owner-confirmed and quickstart-candidate treatment. Missing full-card fields should not block indexing by itself.
 
 ## Evidence
 

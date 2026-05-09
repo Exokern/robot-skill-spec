@@ -89,10 +89,8 @@ safety:
   assumptions:
     - "Robot is in a guarded or supervised dry-run setup."
     - "Joint limits and speed scaling are configured before execution."
-
-safety_assumptions:
-  - "Operator has reviewed the target pose and speed limit before enabling hardware."
-  - "Emergency stop and protective stop behavior are tested locally."
+    - "Operator has reviewed the target pose and speed limit before enabling hardware."
+    - "Emergency stop and protective stop behavior are tested locally."
 
 verification:
   level: "owner_confirmed"
@@ -109,6 +107,7 @@ out_of_scope_use:
   - "Use without local UR controller and safety validation"
 
 quickstart:
+  mode: "dry_run_only"
   path: "launch/safe_move.launch.py"
   commands:
     - "ros2 launch ur5e_safe_move safe_move.launch.py"
