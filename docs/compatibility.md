@@ -4,6 +4,8 @@ Compatibility labels help users reason about whether a robot skill might fit a w
 
 This project does not guarantee compatibility. It only defines metadata and reference language.
 
+`compatibility` is the machine-readable matching surface: robot models, grippers, sensors, and runtimes that software can compare against a user profile. `required_hardware` is the human-readable setup checklist: fixtures, controllers, tools, safety equipment, and other practical workcell requirements. It is acceptable for a critical item to appear in both places when one representation supports matching and the other supports review.
+
 ## Modes
 
 ### Compatible
@@ -67,5 +69,7 @@ Contributors are invited to help define:
 - richer ROS 2 topic, service, action, and frame compatibility rules
 - action-space compatibility
 - policy observation-space compatibility
+- controller interface fields
+- required frame-tree and calibration fields
 - robot-family adaptation rules
 - gripper and tool-change semantics

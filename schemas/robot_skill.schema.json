@@ -10,24 +10,11 @@
     "id",
     "name",
     "summary",
-    "what_it_does",
     "version",
     "package",
     "task",
     "compatibility",
-    "required_hardware",
-    "simulation_support",
-    "hardware_tested",
-    "ros_interfaces",
-    "inputs",
-    "outputs",
-    "artifacts",
-    "safety",
-    "safety_assumptions",
-    "verification",
-    "known_limitations",
-    "out_of_scope_use",
-    "quickstart"
+    "verification"
   ],
   "properties": {
     "schema_version": {
@@ -306,15 +293,6 @@
         }
       }
     },
-    "safety_assumptions": {
-      "type": "array",
-      "description": "Explicit assumptions that must hold before interpreting the skill as safe enough to evaluate.",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "uniqueItems": true
-    },
     "verification": {
       "type": "object",
       "additionalProperties": false,
@@ -355,8 +333,11 @@
     "quickstart": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "notes"],
+      "required": ["mode", "path", "notes"],
       "properties": {
+        "mode": {
+          "enum": ["documentation_only", "simulation_only", "dry_run_only", "hardware_review_required"]
+        },
         "path": {
           "type": "string",
           "minLength": 1,

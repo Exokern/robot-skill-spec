@@ -37,3 +37,5 @@ The skill has evidence of use in a production-like or real field environment.
 Verification level does not mean the skill is safe to run in a new workcell. Operators still need local safety review, dry runs, speed limits, guarding, and hardware-specific validation.
 
 `simulation_support` and `hardware_tested` make the evidence boundary explicit. A skill can support simulation without being hardware-tested, and `hardware_tested.status: not_tested` should be used whenever durable lab or field evidence is missing.
+
+Quickstart metadata should also carry a safety mode. Use `documentation_only`, `simulation_only`, `dry_run_only`, or `hardware_review_required` so the manifest does not imply that a copied command is safe to run on real hardware.
