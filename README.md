@@ -2,7 +2,7 @@
 
 An open metadata format for robot skills, policies, model packs, datasets, and configuration packs.
 
-Robot skills are hard to discover, compare, and reuse because every project describes compatibility differently. This spec defines a common structure for task type, robot model, gripper, sensor setup, runtime, artifacts, safety constraints, and verification level.
+Robot skills are hard to discover, compare, and reuse because every project describes compatibility differently. This spec defines a common structure for what a skill does, supported robots, required hardware and sensors, runtime, ROS interfaces, simulation support, hardware testing, evidence level, limitations, safety assumptions, and quickstart path.
 
 The goal is simple: make robot skills searchable, comparable, and compatibility-aware before anyone tries to run them on real hardware.
 
@@ -11,6 +11,7 @@ The goal is simple: make robot skills searchable, comparable, and compatibility-
 - A metadata format for robot skills
 - A JSON Schema for `robot_skill.yaml`
 - A taxonomy for robots, sensors, runtimes, tasks, and verification levels
+- A repeatable skill-card structure for compatibility, evidence, limitations, and quickstart review
 - A reference validator CLI
 - A starting point for community discussion
 
@@ -65,6 +66,10 @@ Valid robot_skill.yaml
 Package type: skill_pack
 Task categories: teleoperation
 Robot models: universal_robots / ur5e
+Required hardware: Universal Robots UR5e controller, Configured emergency stop, Speed-limited workcell
+Simulation support: no
+Hardware tested: not_tested
+ROS interfaces: 3
 Risk: medium
 Verification: owner_confirmed
 ```
@@ -76,6 +81,7 @@ schema_version: "0.1"
 id: "org.example.ur5e.safe-move"
 name: "UR5e Safe Move Skill"
 summary: "Conservative ROS 2 motion template for UR5e dry-run joint moves."
+what_it_does: "Accepts a bounded UR5e joint target and prepares a conservative ROS 2 trajectory path for dry-run review before any real robot motion."
 version: "0.1.0"
 
 package:
@@ -95,6 +101,30 @@ compatibility:
   sensors: []
   runtimes: ["ros2"]
 
+required_hardware:
+  - "Universal Robots UR5e controller"
+  - "Configured emergency stop"
+
+simulation_support:
+  supported: false
+  environments: []
+  notes: "No simulator scene is included."
+  evidence: []
+
+hardware_tested:
+  status: "not_tested"
+  notes: "Example metadata only; no hardware evidence is included."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/joint_states"
+      type: "sensor_msgs/msg/JointState"
+      direction: "subscribe"
+      required: true
+  services: []
+  actions: []
+
 inputs: []
 outputs: []
 artifacts: []
@@ -105,9 +135,24 @@ safety:
   requires_operator_confirmation: true
   dry_run_required: true
 
+safety_assumptions:
+  - "Operator reviews the target and speed limits before enabling hardware."
+
 verification:
   level: "owner_confirmed"
   notes: "Example manifest only. Not a safety certification."
+
+known_limitations:
+  - "No simulator scene or hardware evidence is bundled with this example."
+
+out_of_scope_use:
+  - "Contact-rich manipulation"
+  - "Autonomous production motion"
+
+quickstart:
+  path: "launch/safe_move.launch.py"
+  commands: []
+  notes: "Start from the launch file and keep the robot in dry-run or low-speed review mode."
 ```
 
 ## Contribution Focus
@@ -117,7 +162,9 @@ The highest-value contributions are:
 - Example `robot_skill.yaml` files for real robot stacks
 - Taxonomy improvements for robots, grippers, sensors, runtimes, and tasks
 - Compatibility rules for robot families, action spaces, frames, sensors, and runtimes
+- ROS topic, service, and action interface contracts
 - Verification-level language for simulation, lab, and field evidence
+- Known limitations, out-of-scope use, safety assumptions, and quickstart paths
 - Safety labels for contact-rich and real-robot-motion skills
 
 Out of scope:

@@ -11,9 +11,11 @@ This project does not guarantee compatibility. It only defines metadata and refe
 Use when declared requirements match the user profile closely:
 
 - exact robot model match
+- required hardware is present
 - required gripper is present
 - required sensors are present
 - runtime requirements overlap
+- ROS topic, service, or action contracts can be satisfied
 - verification level is strong enough for the user's intended review stage
 
 ### Possibly Adaptable
@@ -34,6 +36,7 @@ Use when the skill is useful as a design reference but should not be treated as 
 - unverified contact-rich manipulation
 - AI-indexed metadata only
 - missing required hardware details
+- missing ROS interface details
 - research policy without deployment evidence
 
 ### Incompatible
@@ -44,6 +47,7 @@ Use when a hard requirement fails:
 - missing required sensor
 - missing required runtime
 - missing required gripper
+- missing required ROS topic, service, or action contract
 - action or observation spaces do not match
 
 ## Reference Rules
@@ -52,6 +56,7 @@ Use when a hard requirement fails:
 - Same vendor but different model is possibly adaptable, not compatible.
 - Missing required sensor is a hard fail.
 - Missing required runtime is a hard fail.
+- Missing required ROS interfaces should block a quickstart until mapped or adapted.
 - Unknown fields reduce confidence.
 - Contact-rich skills with weak verification should be template-only or possibly adaptable, not compatible.
 
@@ -59,7 +64,7 @@ Use when a hard requirement fails:
 
 Contributors are invited to help define:
 
-- ROS 2 topic and frame compatibility fields
+- richer ROS 2 topic, service, action, and frame compatibility rules
 - action-space compatibility
 - policy observation-space compatibility
 - robot-family adaptation rules
