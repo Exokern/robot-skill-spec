@@ -2,6 +2,7 @@ schema_version: "0.1"
 id: "com.exokern.examples.ur5e-safe-move"
 name: "UR5e Safe Move Skill"
 summary: "Conservative ROS 2 motion template for UR5e dry-run joint moves."
+what_it_does: "Accepts a bounded UR5e joint target and prepares a conservative ROS 2 trajectory path for dry-run review before any real robot motion."
 version: "0.1.0"
 
 source:
@@ -28,6 +29,39 @@ compatibility:
   sensors: []
   runtimes: ["ros2"]
 
+required_hardware:
+  - "Universal Robots UR5e controller"
+  - "Configured emergency stop"
+  - "Speed-limited workcell"
+
+simulation_support:
+  supported: false
+  environments: []
+  notes: "This example is a ROS 2 motion template; it does not include a simulator scene."
+  evidence: []
+
+hardware_tested:
+  status: "not_tested"
+  notes: "Example metadata only; no durable hardware run evidence is included."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/joint_states"
+      type: "sensor_msgs/msg/JointState"
+      direction: "subscribe"
+      required: true
+    - name: "/joint_trajectory_controller/joint_trajectory"
+      type: "trajectory_msgs/msg/JointTrajectory"
+      direction: "publish"
+      required: true
+  services: []
+  actions:
+    - name: "/joint_trajectory_controller/follow_joint_trajectory"
+      type: "control_msgs/action/FollowJointTrajectory"
+      direction: "goal"
+      required: false
+
 inputs:
   - name: "target_joint_position"
     type: "float_array"
@@ -52,8 +86,30 @@ safety:
   dry_run_required: true
   max_speed_scale: 0.15
   notes: "Example manifest only. Run local safety review before any robot motion."
+  assumptions:
+    - "Robot is in a guarded or supervised dry-run setup."
+    - "Joint limits and speed scaling are configured before execution."
+
+safety_assumptions:
+  - "Operator has reviewed the target pose and speed limit before enabling hardware."
+  - "Emergency stop and protective stop behavior are tested locally."
 
 verification:
   level: "owner_confirmed"
   notes: "Example metadata. Not a safety certification."
   evidence: []
+
+known_limitations:
+  - "No simulator scene or hardware evidence is bundled with this example."
+  - "Only joint-space dry-run motion is represented."
+
+out_of_scope_use:
+  - "Contact-rich manipulation"
+  - "Autonomous production motion"
+  - "Use without local UR controller and safety validation"
+
+quickstart:
+  path: "launch/safe_move.launch.py"
+  commands:
+    - "ros2 launch ur5e_safe_move safe_move.launch.py"
+  notes: "Start from the launch file and keep the robot in dry-run or low-speed review mode."

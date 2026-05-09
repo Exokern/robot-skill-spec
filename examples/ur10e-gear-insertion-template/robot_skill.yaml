@@ -2,6 +2,7 @@ schema_version: "0.1"
 id: "com.exokern.examples.ur10e-gear-insertion-template"
 name: "UR10e Gear Insertion Template"
 summary: "Contact-rich gear insertion template for UR10e assembly experiments."
+what_it_does: "Defines a UR10e gear insertion task template with target-pose input, RGB-D observation, and a learned delta-joint-position output for simulation-first assembly experiments."
 version: "0.1.0"
 
 source:
@@ -35,6 +36,42 @@ compatibility:
       required: true
   runtimes: ["isaac_lab", "ros2"]
 
+required_hardware:
+  - "Robotiq 2F-140 or adapted end effector"
+  - "Gear insertion fixture"
+  - "Calibrated RGB-D camera mount"
+
+simulation_support:
+  supported: true
+  environments: ["isaac_lab"]
+  notes: "Example assumes simulation evidence only; real hardware requires a separate local review."
+  evidence:
+    - type: "report"
+      url: "https://example.com/reports/ur10e-gear-insertion-sim"
+      notes: "Placeholder simulation evidence URL for example structure."
+
+hardware_tested:
+  status: "not_tested"
+  notes: "No controlled lab or field hardware evidence is included in this example."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/camera/depth/image_rect_raw"
+      type: "sensor_msgs/msg/Image"
+      direction: "subscribe"
+      required: true
+    - name: "/joint_states"
+      type: "sensor_msgs/msg/JointState"
+      direction: "subscribe"
+      required: true
+  services: []
+  actions:
+    - name: "/scaled_joint_trajectory_controller/follow_joint_trajectory"
+      type: "control_msgs/action/FollowJointTrajectory"
+      direction: "goal"
+      required: false
+
 inputs:
   - name: "target_pose"
     type: "pose_7d"
@@ -63,6 +100,14 @@ safety:
   dry_run_required: true
   max_speed_scale: 0.1
   notes: "Contact-rich template. Treat as template-only without local simulation and hardware review."
+  assumptions:
+    - "Fixture geometry and camera extrinsics match the simulation setup."
+    - "Force, collision, and recovery limits are reviewed before any hardware attempt."
+
+safety_assumptions:
+  - "Simulation pass is required before hardware."
+  - "Operator keeps the cell supervised during any contact-rich trial."
+  - "Insertion forces and stop conditions are bounded locally."
 
 verification:
   level: "sim_tested"
@@ -71,3 +116,19 @@ verification:
     - type: "report"
       url: "https://example.com/reports/ur10e-gear-insertion-sim"
       notes: "Placeholder evidence URL for example structure."
+
+known_limitations:
+  - "UR5e should be treated as possibly adaptable, not directly compatible."
+  - "Hardware contact behavior is not proven by this example."
+  - "The policy artifact is optional and may need retraining for a real fixture."
+
+out_of_scope_use:
+  - "Unsupervised production insertion"
+  - "Robot models other than UR10e without adaptation"
+  - "Hardware execution without fresh simulation and safety review"
+
+quickstart:
+  path: "config/task.yaml"
+  commands:
+    - "python train.py --task ur10e_gear_insertion"
+  notes: "Start from the task config and treat the launch path as simulation-only until local evidence exists."

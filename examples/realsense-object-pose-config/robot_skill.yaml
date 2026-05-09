@@ -2,6 +2,7 @@ schema_version: "0.1"
 id: "com.exokern.examples.realsense-object-pose-config"
 name: "RealSense Object Pose Config Pack"
 summary: "Calibration and object-pose configuration pack for RGB-D robot perception pipelines."
+what_it_does: "Provides ROS 2 and Isaac ROS configuration metadata for RGB-D camera intrinsics, depth input, and object-pose output in robot perception pipelines."
 version: "0.1.0"
 
 source:
@@ -27,6 +28,38 @@ compatibility:
       models: ["realsense_d435", "realsense_d455"]
       required: true
   runtimes: ["ros2", "isaac_ros"]
+
+required_hardware:
+  - "Intel RealSense D435 or D455"
+  - "Calibrated camera mount"
+
+simulation_support:
+  supported: true
+  environments: ["ros2", "isaac_ros", "isaac_sim"]
+  notes: "Can be reviewed against simulated or recorded RGB-D streams when topic names and frames match."
+  evidence: []
+
+hardware_tested:
+  status: "not_tested"
+  notes: "Example manifest validates structure but does not include a hardware run."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/camera/color/camera_info"
+      type: "sensor_msgs/msg/CameraInfo"
+      direction: "subscribe"
+      required: true
+    - name: "/camera/depth/image_rect_raw"
+      type: "sensor_msgs/msg/Image"
+      direction: "subscribe"
+      required: true
+    - name: "/object_pose"
+      type: "geometry_msgs/msg/PoseStamped"
+      direction: "publish"
+      required: false
+  services: []
+  actions: []
 
 inputs:
   - name: "camera_info"
@@ -55,8 +88,28 @@ safety:
   requires_operator_confirmation: false
   dry_run_required: false
   notes: "Perception configuration only. Does not command robot motion."
+  assumptions:
+    - "Camera intrinsics and frame names match the target ROS graph."
+    - "Downstream motion code performs its own validation."
+
+safety_assumptions:
+  - "This config pack does not command robot motion."
+  - "Pose consumers validate frames and confidence before using outputs for motion."
 
 verification:
   level: "manifest_validated"
   notes: "Example manifest validates against the schema."
   evidence: []
+
+known_limitations:
+  - "Does not include a complete pose-estimation runtime."
+  - "Frame and topic names must be adapted to the local camera graph."
+
+out_of_scope_use:
+  - "Robot motion control"
+  - "Safety certification for perception-guided manipulation"
+
+quickstart:
+  path: "config/realsense_pose.yaml"
+  commands: []
+  notes: "Start by comparing the declared camera topics and frames against your ROS 2 graph."

@@ -17,6 +17,23 @@ interface RobotSkillManifest {
       vendor?: string;
       models?: string[];
     }>;
+    sensors?: Array<{
+      type?: string;
+      models?: string[];
+    }>;
+    runtimes?: string[];
+  };
+  required_hardware?: string[];
+  simulation_support?: {
+    supported?: boolean;
+  };
+  hardware_tested?: {
+    status?: string;
+  };
+  ros_interfaces?: {
+    topics?: unknown[];
+    services?: unknown[];
+    actions?: unknown[];
   };
   safety?: {
     risk_grade?: string;
@@ -71,10 +88,26 @@ function robotModels(manifest: RobotSkillManifest): string {
     .join("; ");
 }
 
+function requiredHardware(manifest: RobotSkillManifest): string {
+  return manifest.required_hardware?.length ? manifest.required_hardware.join(", ") : "none declared";
+}
+
+function rosInterfaceCount(manifest: RobotSkillManifest): number {
+  return (
+    (manifest.ros_interfaces?.topics?.length ?? 0) +
+    (manifest.ros_interfaces?.services?.length ?? 0) +
+    (manifest.ros_interfaces?.actions?.length ?? 0)
+  );
+}
+
 function printSummary(manifest: RobotSkillManifest): void {
   process.stdout.write(`Package type: ${manifest.package?.type ?? "unknown"}
 Task categories: ${manifest.task?.categories?.join(", ") || "none declared"}
 Robot models: ${robotModels(manifest)}
+Required hardware: ${requiredHardware(manifest)}
+Simulation support: ${manifest.simulation_support?.supported ? "yes" : "no"}
+Hardware tested: ${manifest.hardware_tested?.status ?? "unknown"}
+ROS interfaces: ${rosInterfaceCount(manifest)}
 Risk: ${manifest.safety?.risk_grade ?? "unknown"}
 Verification: ${manifest.verification?.level ?? "unknown"}
 `);

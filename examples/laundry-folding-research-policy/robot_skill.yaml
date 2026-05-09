@@ -2,6 +2,7 @@ schema_version: "0.1"
 id: "com.exokern.examples.laundry-folding-research-policy"
 name: "Laundry Folding Research Policy Template"
 summary: "Research-oriented folding policy scaffold for deformable-object manipulation experiments."
+what_it_does: "Describes a research folding policy scaffold that consumes RGB observations and cloth keypoints and emits pick/place action pairs for deformable-object experiments."
 version: "0.1.0"
 
 source:
@@ -34,6 +35,27 @@ compatibility:
       required: true
   runtimes: ["pytorch", "python_sdk"]
 
+required_hardware:
+  - "Dual-arm research platform"
+  - "Soft parallel-jaw end effectors"
+  - "Overhead RGB camera"
+
+simulation_support:
+  supported: false
+  environments: []
+  notes: "No simulator scene or reproducible evaluation environment is included in this example."
+  evidence: []
+
+hardware_tested:
+  status: "not_tested"
+  notes: "Example metadata only; no owner-confirmed or lab-tested hardware evidence is included."
+  evidence: []
+
+ros_interfaces:
+  topics: []
+  services: []
+  actions: []
+
 inputs:
   - name: "rgb_observation"
     type: "image"
@@ -58,8 +80,30 @@ safety:
   requires_operator_confirmation: true
   dry_run_required: true
   notes: "Research template. Does not imply compatibility with industrial laundry systems."
+  assumptions:
+    - "Human review is required before adapting this policy to any robot."
+    - "Workspace, garment type, and gripper assumptions are experimentally controlled."
+
+safety_assumptions:
+  - "Treat the policy as research metadata until owner confirmation and test evidence exist."
+  - "Do not infer industrial laundry compatibility from this template."
 
 verification:
   level: "ai_indexed"
   notes: "Example metadata only. Owner confirmation and testing evidence are missing."
   evidence: []
+
+known_limitations:
+  - "Embodiment is research-specific."
+  - "No durable reproduction evidence is included."
+  - "No ROS interface contract is declared."
+
+out_of_scope_use:
+  - "Industrial laundry deployment"
+  - "Unsupervised manipulation on real hardware"
+  - "General-purpose folding across unknown garments"
+
+quickstart:
+  path: "config/research_setup.yaml"
+  commands: []
+  notes: "Review the research setup config before treating the model artifact as runnable."

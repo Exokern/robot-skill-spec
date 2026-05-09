@@ -35,3 +35,5 @@ The skill has evidence of use in a production-like or real field environment.
 ## Important Boundary
 
 Verification level does not mean the skill is safe to run in a new workcell. Operators still need local safety review, dry runs, speed limits, guarding, and hardware-specific validation.
+
+`simulation_support` and `hardware_tested` make the evidence boundary explicit. A skill can support simulation without being hardware-tested, and `hardware_tested.status: not_tested` should be used whenever durable lab or field evidence is missing.

@@ -6,11 +6,15 @@ This spec is meant to make robot skills easier to describe and review.
 
 A good manifest:
 
+- explains what the skill does in `what_it_does`
 - names the exact robot model when known
+- lists non-robot hardware in `required_hardware`
 - distinguishes required and optional sensors
+- declares ROS topics, services, and actions when the package exposes them
 - distinguishes simulation-only evidence from real hardware evidence
 - identifies model, config, launch, and dataset artifacts
 - marks contact-rich and real-robot-motion packages conservatively
+- names known limitations, out-of-scope use, safety assumptions, and a quickstart path
 - avoids broad compatibility claims
 
 ## Evidence
@@ -35,7 +39,9 @@ If a field is unknown, prefer omitting optional details or using `unknown` where
 Before submitting, ask:
 
 - Would someone know which robot this targets?
-- Would someone know which sensors and runtimes are required?
+- Would someone know which hardware, sensors, runtimes, and ROS interfaces are required?
 - Is it clear whether this is runnable, a template, or just a dataset/config?
+- Is simulation support separate from hardware-tested evidence?
+- Are limitations and out-of-scope uses explicit?
 - Is the risk grade conservative?
 - Is the verification level backed by evidence?
