@@ -28,4 +28,4 @@ Project maintainers may remove comments, issues, pull requests, or other contrib
 
 ## Reporting
 
-Report conduct concerns privately to `security@example.com` until the project has a dedicated community contact.
+Report conduct concerns privately to `hello@exokern.com` until the project has a dedicated community contact.
