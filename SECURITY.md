@@ -9,7 +9,7 @@ Do not report security vulnerabilities through public issues.
 Until a dedicated project security inbox is configured, send reports to:
 
 ```text
-security@example.com
+hello@exokern.com
 ```
 
 Please include:
