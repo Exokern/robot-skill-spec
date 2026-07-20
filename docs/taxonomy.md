@@ -46,6 +46,48 @@ Initial normalized robot vendors:
 
 Use `custom` for lab-built systems and `unknown` only when the skill does not provide enough evidence.
 
+## Grippers
+
+`compatibility.grippers` should name the gripper or end effector at the most
+specific level supported by the source project. Use exact model values when
+grasp geometry, stroke, payload, fingertips, controller assumptions, or
+calibration affect whether the skill can run safely.
+
+Initial normalized gripper vendors:
+
+- `robotiq`
+- `franka`
+- `custom`
+- `unknown`
+
+Common model values:
+
+- `2f_85`: Robotiq 2F-85
+- `2f_140`: Robotiq 2F-140
+- `franka_hand`: Franka Hand
+- `suction`: suction gripper or vacuum end effector, when no exact model is documented
+- `soft_parallel_jaw`: custom or research soft parallel-jaw gripper
+- `custom_soft_gripper`: custom soft gripper when the geometry is described but not productized
+- `unknown`: gripper is required or mentioned, but the source does not identify it
+
+Prefer exact model values such as `2f_85`, `2f_140`, or `franka_hand` when the
+skill names a concrete device. Use family-level values such as `suction` or
+`soft_parallel_jaw` only when the project describes compatibility at that level
+or when the exact hardware is intentionally custom. Do not infer that two
+grippers are interchangeable without evidence in the source repository,
+benchmark, or hardware notes.
+
+Example:
+
+```yaml
+compatibility:
+  grippers:
+    - vendor: "robotiq"
+      models: ["2f_85"]
+      required: true
+      notes: "Exact gripper model is required because fingertip spacing is part of the grasp setup."
+```
+
 ## Runtimes
 
 - `ros2`
