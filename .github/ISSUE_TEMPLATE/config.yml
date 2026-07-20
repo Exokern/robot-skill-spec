@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the manifest anatomy guide
+    url: https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md
+    about: Check how Task, Conditions, Action, Check, and Stop map to manifest fields.
+  - name: Review the submission guidelines
+    url: https://github.com/Exokern/robot-skill-spec/blob/main/docs/submission-guidelines.md
+    about: Use the evidence and compatibility checklist before proposing a manifest.

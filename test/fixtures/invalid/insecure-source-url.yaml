@@ -1,0 +1,23 @@
+schema_version: "0.1"
+id: "org.example.invalid.insecure-source"
+name: "Invalid Source URL"
+summary: "Invalid fixture containing a non-HTTPS public source link."
+version: "0.1.0"
+source:
+  type: "external"
+  url: "http://example.org/insecure-source"
+package:
+  type: "template"
+  license: "Apache-2.0"
+task:
+  categories: ["config"]
+  contact_rich: false
+compatibility:
+  robots: []
+  grippers: []
+  sensors: []
+  runtimes: ["unknown"]
+verification:
+  level: "unverified"
+  notes: "Source links must use HTTPS."
+  evidence: []

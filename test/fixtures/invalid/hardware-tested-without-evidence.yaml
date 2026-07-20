@@ -1,0 +1,24 @@
+schema_version: "0.1"
+id: "org.example.invalid.hardware-without-evidence"
+name: "Invalid Hardware Claim"
+summary: "Invalid fixture for a lab-tested hardware claim without durable evidence."
+version: "0.1.0"
+package:
+  type: "skill_pack"
+  license: "Apache-2.0"
+task:
+  categories: ["inspection"]
+  contact_rich: false
+compatibility:
+  robots: []
+  grippers: []
+  sensors: []
+  runtimes: ["ros2"]
+hardware_tested:
+  status: "lab_tested"
+  notes: "This status must fail because no evidence is linked."
+  evidence: []
+verification:
+  level: "manifest_validated"
+  notes: "Structure-only claim."
+  evidence: []

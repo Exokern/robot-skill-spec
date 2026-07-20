@@ -1,0 +1,20 @@
+schema_version: "0.1"
+id: "org.example.invalid.unsupported-runtime"
+name: "Invalid Runtime"
+summary: "Invalid fixture containing a runtime outside the normalized taxonomy."
+version: "0.1.0"
+package:
+  type: "template"
+  license: "Apache-2.0"
+task:
+  categories: ["config"]
+  contact_rich: false
+compatibility:
+  robots: []
+  grippers: []
+  sensors: []
+  runtimes: ["ros1"]
+verification:
+  level: "unverified"
+  notes: "Taxonomy validation should fail first."
+  evidence: []

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f7f4">
+    <meta name="description" content="One manifest for what a robot skill does, needs, exposes, and has actually proven.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="EXOKERN Robot Skill Spec">
+    <meta property="og:description" content="Review robot-skill task, compatibility, interfaces, evidence, and limits in one manifest.">
+    <meta property="og:url" content="https://exokern.github.io/robot-skill-spec/">
+    <meta property="og:image" content="https://exokern.github.io/robot-skill-spec/social-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://exokern.github.io/robot-skill-spec/">
+    <link rel="stylesheet" href="styles.css">
+    <title>EXOKERN Robot Skill Spec</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#manifest-explorer">Skip to manifest explorer</a>
+
+    <header class="site-header">
+      <a class="brand" href="https://exokern.com" aria-label="EXOKERN home">EXOKERN</a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="project-name" href="./">Robot Skill Spec</a>
+      <nav aria-label="Project links">
+        <a href="schema/robot_skill.schema.json">Schema</a>
+        <a href="https://github.com/Exokern/robot-skill-spec">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="overline">Open metadata for robot skills</p>
+        <div class="hero-grid">
+          <div>
+            <h1 id="page-title">Know what a robot skill needs before you try to run it.</h1>
+            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository.</p>
+            <div class="hero-actions">
+              <a class="primary-link" href="#manifest-explorer">Explore manifests</a>
+              <a href="https://github.com/Exokern/robot-skill-spec">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <dl class="stats" aria-label="Specification summary">
+            <div><dt id="schema-stat">0.1</dt><dd>schema version</dd></div>
+            <div><dt id="field-stat">—</dt><dd>top-level fields</dd></div>
+            <div><dt id="example-stat">—</dt><dd>review examples</dd></div>
+            <div><dt>Apache-2.0</dt><dd>open license</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="review-flow" aria-labelledby="flow-title">
+        <div class="section-intro">
+          <p class="overline">A review path, not a runtime</p>
+          <h2 id="flow-title">Five questions before integration.</h2>
+        </div>
+        <ol class="flow-grid">
+          <li><span>01</span><strong>Task</strong><p>What work is the package meant to perform?</p><code>task · inputs · outputs</code></li>
+          <li><span>02</span><strong>Conditions</strong><p>Which robot, sensor, runtime, and hardware assumptions apply?</p><code>compatibility</code></li>
+          <li><span>03</span><strong>Action</strong><p>What does it expose, consume, and produce?</p><code>interfaces · artifacts</code></li>
+          <li><span>04</span><strong>Check</strong><p>What has actually been validated or tested?</p><code>verification · evidence</code></li>
+          <li><span>05</span><strong>Stop</strong><p>Where should a reviewer pause before use?</p><code>safety · limitations</code></li>
+        </ol>
+      </section>
+
+      <section class="explorer" id="manifest-explorer" aria-labelledby="explorer-title">
+        <div class="explorer-heading">
+          <div>
+            <p class="overline">Manifest explorer</p>
+            <h2 id="explorer-title">Read the claim boundary, not just the package name.</h2>
+          </div>
+          <p>Upstream references describe public source documentation. Templates demonstrate structure. Neither implies EXOKERN hardware testing.</p>
+        </div>
+
+        <div class="explorer-grid">
+          <div class="example-list" id="example-list" role="listbox" aria-label="Example manifests" aria-busy="true"></div>
+
+          <article class="skill-card" id="skill-card" aria-live="polite">
+            <div class="card-topline">
+              <span class="kind-badge" id="card-kind">Loading</span>
+              <span class="verification-badge" id="card-verification">—</span>
+            </div>
+            <h3 id="card-name">Loading manifest…</h3>
+            <p class="card-summary" id="card-summary"></p>
+
+            <div class="card-section">
+              <span class="card-label">What it does</span>
+              <p id="card-action"></p>
+            </div>
+
+            <dl class="card-facts">
+              <div><dt>Package</dt><dd id="card-package">—</dd></div>
+              <div><dt>Target</dt><dd id="card-target">—</dd></div>
+              <div><dt>Runtime</dt><dd id="card-runtime">—</dd></div>
+              <div><dt>Hardware</dt><dd id="card-hardware">—</dd></div>
+              <div><dt>Risk</dt><dd id="card-risk">—</dd></div>
+              <div><dt>Evidence</dt><dd id="card-evidence">—</dd></div>
+            </dl>
+
+            <div class="boundary-grid">
+              <div>
+                <span class="card-label">Known limitations</span>
+                <ul id="card-limitations"></ul>
+              </div>
+              <div>
+                <span class="card-label">Out of scope</span>
+                <ul id="card-out-of-scope"></ul>
+              </div>
+            </div>
+
+            <div class="card-links">
+              <a id="card-source" href="#">Open source <span aria-hidden="true">↗</span></a>
+              <a id="card-yaml" href="#">View YAML <span aria-hidden="true">↗</span></a>
+            </div>
+
+            <details class="raw-manifest">
+              <summary>Inspect raw manifest</summary>
+              <pre><code id="card-raw"></code></pre>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="verification" aria-labelledby="verification-title">
+        <div class="section-intro">
+          <p class="overline">Evidence before adjectives</p>
+          <h2 id="verification-title">A valid manifest is not a proven skill.</h2>
+        </div>
+        <div class="verification-body">
+          <div class="ladder" aria-label="Verification level progression">
+            <span>unverified</span><span>ai indexed</span><span>manifest validated</span><span>owner confirmed</span><span>sim tested</span><span>lab tested</span><span>field tested</span>
+          </div>
+          <p>The schema requires linked evidence for simulation, lab, and field claims. Every level still needs local compatibility and safety review before use in a new workcell.</p>
+          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/verification-levels.md">Read verification semantics <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="quickstart" aria-labelledby="quickstart-title">
+        <div>
+          <p class="overline">Reference validator</p>
+          <h2 id="quickstart-title">Validate structure locally.</h2>
+          <p>The CLI checks schema conformance and prints a review summary. It does not install or execute robot software.</p>
+        </div>
+        <div class="terminal" aria-label="Validator quick start">
+          <div class="terminal-top"><span>Terminal</span><button id="copy-command" type="button">Copy</button></div>
+          <pre><code id="quickstart-command">git clone https://github.com/Exokern/robot-skill-spec.git
+cd robot-skill-spec
+npm ci
+npm test
+npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml</code></pre>
+        </div>
+      </section>
+
+      <section class="boundary" aria-labelledby="boundary-title">
+        <div>
+          <p class="overline">Scope boundary</p>
+          <h2 id="boundary-title">Metadata for technical review.</h2>
+        </div>
+        <div class="boundary-copy">
+          <p>The spec makes compatibility assumptions and evidence gaps visible. It does not execute code, guarantee hardware compatibility, certify safety, or replace a local workcell review.</p>
+          <div class="text-links">
+            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md">Manifest anatomy <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/ROADMAP.md">Roadmap <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/CONTRIBUTING.md">Contribute <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Maintained by <a href="https://exokern.com">EXOKERN</a> for open robotics infrastructure.</p>
+      <p><a href="https://github.com/Exokern/robot-skill-spec/blob/main/LICENSE">Apache-2.0</a></p>
+    </footer>
+
+    <noscript>The manifest explorer requires JavaScript. All examples remain available in the <a href="https://github.com/Exokern/robot-skill-spec/tree/main/examples">GitHub repository</a>.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

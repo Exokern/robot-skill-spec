@@ -3,8 +3,22 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "description": "Open metadata format and reference validator for robot skills, policies, model packs, datasets, and configuration packs.",
+  "description": "One manifest for what a robot skill does, needs, exposes, and has actually proven.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Exokern/robot-skill-spec.git"
+  },
+  "homepage": "https://exokern.github.io/robot-skill-spec/",
+  "bugs": {
+    "url": "https://github.com/Exokern/robot-skill-spec/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "robot-skill": "./dist/cli.js"
   },
@@ -14,13 +28,17 @@
     "examples",
     "docs",
     "README.md",
+    "CHANGELOG.md",
+    "ROADMAP.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tools/validator/tsconfig.json",
     "prepack": "npm run build",
     "validate": "node dist/cli.js validate",
-    "test": "npm run build && node dist/cli.js validate examples/ur5e-safe-move/robot_skill.yaml && node dist/cli.js validate examples/ur10e-gear-insertion-template/robot_skill.yaml && node dist/cli.js validate examples/realsense-object-pose-config/robot_skill.yaml && node dist/cli.js validate examples/laundry-folding-research-policy/robot_skill.yaml"
+    "test": "npm run build && node tools/validator/test.mjs",
+    "site:build": "node tools/site/build.mjs",
+    "check": "npm test && npm run site:build"
   },
   "keywords": [
     "robotics",

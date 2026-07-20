@@ -6,8 +6,8 @@ what_it_does: "Describes a research folding policy scaffold that consumes RGB ob
 version: "0.1.0"
 
 source:
-  type: "paper"
-  url: "https://example.com/papers/laundry-folding-policy"
+  type: "github"
+  url: "https://github.com/Exokern/robot-skill-spec/tree/main/examples/laundry-folding-research-policy"
 
 package:
   type: "template"
@@ -66,13 +66,7 @@ outputs:
   - name: "pick_place_action"
     type: "pose_pair"
 
-artifacts:
-  - type: "model"
-    path: "models/folding_policy.pt"
-    optional: true
-  - type: "config"
-    path: "config/research_setup.yaml"
-    optional: false
+artifacts: []
 
 safety:
   real_robot_motion: true
@@ -93,7 +87,7 @@ verification:
 
 known_limitations:
   - "Embodiment is research-specific."
-  - "No durable reproduction evidence is included."
+  - "No model, configuration, source implementation, or durable reproduction evidence is included."
   - "No ROS interface contract is declared."
 
 out_of_scope_use:
@@ -103,6 +97,6 @@ out_of_scope_use:
 
 quickstart:
   mode: "documentation_only"
-  path: "config/research_setup.yaml"
+  path: "examples/laundry-folding-research-policy/robot_skill.yaml"
   commands: []
-  notes: "Review the research setup config before treating the model artifact as runnable."
+  notes: "Review the manifest as an AI-indexed schema example. There is no runnable folding policy in this directory."

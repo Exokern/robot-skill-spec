@@ -1,0 +1,126 @@
+schema_version: "0.1"
+id: "org.realsenseai.realsense-ros.d435-d455-reference"
+name: "RealSense ROS 2 Camera — D435/D455 Reference"
+summary: "Reference manifest for reviewing RGB-D topics and setup assumptions in the upstream RealSense ROS 2 wrapper."
+what_it_does: "Describes representative color, depth, camera-info, and transform outputs from the upstream RealSense ROS 2 camera wrapper; it does not include object-pose estimation or robot motion."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/realsenseai/realsense-ros"
+  commit: "6159ed62011e34b0edf48fcb4dd7f0a466de4daa"
+
+package:
+  type: "config_pack"
+  license: "Apache-2.0"
+  languages: ["c++", "python"]
+  frameworks: ["ros2", "librealsense"]
+
+task:
+  categories: ["perception", "config"]
+  contact_rich: false
+  objects: []
+
+compatibility:
+  robots: []
+  grippers: []
+  sensors:
+    - type: "rgbd_camera"
+      models: ["realsense_d435", "realsense_d455"]
+      required: true
+      notes: "The upstream wrapper supports additional RealSense models; this reference intentionally stays narrow."
+  runtimes: ["ros2"]
+
+required_hardware:
+  - "Intel RealSense D435 or D455 camera"
+  - "Host and USB connection supported by the selected librealsense and ROS 2 versions"
+  - "Application-specific camera mount and calibration"
+
+simulation_support:
+  supported: false
+  environments: []
+  notes: "This reference covers the physical camera wrapper. Recorded-data or simulated-camera workflows were not reviewed."
+  evidence: []
+
+hardware_tested:
+  status: "not_tested"
+  notes: "EXOKERN validated this manifest structure but did not test a D435 or D455 for this example."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/camera/camera/color/camera_info"
+      type: "sensor_msgs/msg/CameraInfo"
+      direction: "publish"
+      required: true
+    - name: "/camera/camera/color/image_raw"
+      type: "sensor_msgs/msg/Image"
+      direction: "publish"
+      required: true
+    - name: "/camera/camera/depth/camera_info"
+      type: "sensor_msgs/msg/CameraInfo"
+      direction: "publish"
+      required: true
+    - name: "/camera/camera/depth/image_rect_raw"
+      type: "sensor_msgs/msg/Image"
+      direction: "publish"
+      required: true
+    - name: "/tf_static"
+      type: "tf2_msgs/msg/TFMessage"
+      direction: "publish"
+      required: true
+      notes: "Published transforms depend on selected streams and parameters."
+  services: []
+  actions: []
+
+inputs:
+  - name: "camera_parameters"
+    type: "ros2_parameters"
+
+outputs:
+  - name: "color_image"
+    type: "sensor_msgs/msg/Image"
+  - name: "depth_image"
+    type: "sensor_msgs/msg/Image"
+  - name: "camera_info"
+    type: "sensor_msgs/msg/CameraInfo"
+
+artifacts:
+  - type: "ros_launch"
+    path: "realsense2_camera/launch/rs_launch.py"
+    optional: false
+
+safety:
+  real_robot_motion: false
+  risk_grade: "low"
+  requires_operator_confirmation: false
+  dry_run_required: false
+  notes: "The camera wrapper does not command a robot. Downstream motion consumers need separate validation."
+  assumptions:
+    - "The camera model, librealsense version, ROS 2 distribution, and wrapper branch are mutually supported."
+    - "Topic namespaces, stream profiles, QoS, intrinsics, and transforms are checked in the target ROS graph."
+    - "Downstream software validates frames, timestamps, and data quality before using observations for motion."
+
+verification:
+  level: "manifest_validated"
+  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.1. No device test is claimed."
+  evidence:
+    - type: "commit"
+      url: "https://github.com/realsenseai/realsense-ros/commit/6159ed62011e34b0edf48fcb4dd7f0a466de4daa"
+      notes: "Pinned source snapshot used for metadata review; not functional evidence."
+
+known_limitations:
+  - "This reference lists representative default topics, not every stream, service, parameter, or supported device."
+  - "Namespaces and available topics change with camera name, namespace, model, and launch parameters."
+  - "EXOKERN did not reproduce installation or camera output for this manifest."
+
+out_of_scope_use:
+  - "Object-pose estimation"
+  - "Robot motion control"
+  - "Treating upstream support as EXOKERN device verification"
+
+quickstart:
+  mode: "documentation_only"
+  path: "https://github.com/realsenseai/realsense-ros#usage"
+  commands: []
+  notes: "Start with the upstream installation and usage documentation, then compare resolved topics and frames against the local ROS graph."

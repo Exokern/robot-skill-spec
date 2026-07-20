@@ -2,6 +2,12 @@
 
 This spec is meant to make robot skills easier to describe and review.
 
+## Example Boundary
+
+An **upstream-reference manifest** must link the canonical public source and should pin the reviewed commit. Describe only what the linked source supports. Keep the manifest at `manifest_validated` unless the submitting party has earned and documented a higher claim.
+
+An **illustrative template** demonstrates schema structure without claiming that a runnable package exists. Link it to its own directory in this repository and keep implementation, simulation, and hardware claims explicitly absent.
+
 ## Minimum Manifests
 
 The schema is intentionally light enough for indexing. A minimum manifest needs identity, summary, package, task, compatibility, and verification metadata. Use this when a maintainer or curator only has enough information to make the skill searchable.
@@ -35,6 +41,8 @@ When possible, link evidence in `verification.evidence`:
 - commits
 
 Do not mark `lab_tested`, `field_tested`, or `sim_tested` without durable evidence.
+
+The schema rejects those verification levels when `verification.evidence` is empty. It also rejects `lab_tested` and `field_tested` hardware statuses without `hardware_tested.evidence`.
 
 ## Unknowns
 

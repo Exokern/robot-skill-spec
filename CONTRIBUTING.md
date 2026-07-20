@@ -33,11 +33,24 @@ Schema proposals should include:
 
 Examples should live under `examples/<short-name>/robot_skill.yaml`.
 
+Choose one example boundary and state it explicitly:
+
+- **Upstream reference:** link the canonical public repository, pin the source commit used for review, and keep EXOKERN verification separate from upstream project claims.
+- **Illustrative template:** link back to its directory in this repository and do not imply that code, artifacts, simulation results, or hardware tests exist.
+
+Never use placeholder URLs for verification evidence. A missing evidence link should lower the verification level instead.
+
 Before opening a pull request:
 
 ```bash
 npm install
 npm test
+```
+
+Run the full repository check when changing documentation-site inputs or build tooling:
+
+```bash
+npm run check
 ```
 
 Do not claim a skill is lab-tested or field-tested unless the manifest points to durable evidence outside this repository.
