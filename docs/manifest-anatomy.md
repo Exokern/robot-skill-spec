@@ -22,7 +22,7 @@ Compatibility is a set of review inputs, not a promise.
 - `compatibility.grippers` and `compatibility.sensors` separate required from optional equipment.
 - `compatibility.runtimes` lists software the package actually needs.
 - `required_hardware` is the human-readable workcell checklist.
-- `simulation_support` distinguishes an available simulation path from hardware evidence.
+- `simulation_support` separates a documented simulation path from a reproduced result.
 
 Do not list every robot or framework mentioned by a source repository. List only what the manifest itself can support with documentation or evidence.
 
@@ -45,13 +45,13 @@ Commands should be omitted when copying them without local context could imply u
 
 ## 4. Check
 
-The check section separates a valid manifest from a proven behavior.
+The check section separates a valid manifest from proven behavior across three independent axes.
 
-- `verification.level` states the strongest supported claim.
-- `verification.evidence` links durable logs, reports, videos, papers, datasets, or commits.
-- `hardware_tested` states whether EXOKERN or the submitting owner has evidence from real hardware.
+- `metadata_review` records who or what reviewed the manifest description.
+- `simulation_support` records whether simulation is documented, source-reported, or reproduced.
+- `hardware_tested` records whether real-hardware evidence is absent, owner-reported, lab-tested, or field-tested.
 
-`manifest_validated` proves only that the YAML matches the schema. The schema requires evidence for `sim_tested`, `lab_tested`, and `field_tested` claims.
+`manifest_validated` proves only that the YAML matches the schema. Positive simulation and hardware claims require their own durable evidence links.
 
 An upstream repository can have extensive tests while an EXOKERN reference manifest remains `manifest_validated`. That is deliberate: source-project evidence and manifest-review evidence are not the same thing.
 
@@ -69,7 +69,7 @@ These fields do not certify safety. They create explicit investigation points fo
 
 This repository uses two example types:
 
-- **Upstream reference:** metadata derived from a named public source and pinned source commit. It still carries only the verification level earned by this manifest review.
+- **Upstream reference:** metadata derived from a named public source and pinned source commit. It still carries only the metadata-review and evidence statuses actually supported by links.
 - **Illustrative template:** a schema demonstration hosted in this repository. It must not claim that an implementation, simulation, or hardware result exists.
 
 Both kinds are useful when they state their boundary clearly.

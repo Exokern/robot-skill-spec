@@ -105,6 +105,20 @@ compatibility:
 
 Runtime values should describe what the package actually needs, not every framework mentioned in a README.
 
+## Sensors
+
+Sensor `type` values describe the modality; `models` identify exact devices when the source supports that precision.
+
+- Use `rgb_camera` for color-only image input.
+- Use `depth_camera` for depth-only input.
+- Use `rgbd_camera` only when aligned or separately exposed color and depth streams are part of the declared contract.
+- Name exact models such as `realsense_d435` or `realsense_d455` when calibration, stream profiles, frames, or drivers are model-dependent.
+- Use a family-level value only when the source explicitly supports the family at that level.
+
+Do not infer that two RGB-D cameras are interchangeable. Intrinsics, depth scale, field of view, minimum range, frame names, synchronization, QoS, mounting, and calibration can all change downstream behavior.
+
+For ROS 2 interfaces, record an expected `frame` and structured `qos` values when they are part of the integration contract. Use `unknown` for a QoS value that must be resolved locally rather than guessing a default.
+
 ## Extending The Taxonomy
 
 Open an issue before adding normalized values. Include:

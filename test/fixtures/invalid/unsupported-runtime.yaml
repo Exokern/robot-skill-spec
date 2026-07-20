@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "org.example.invalid.unsupported-runtime"
 name: "Invalid Runtime"
 summary: "Invalid fixture containing a runtime outside the normalized taxonomy."
@@ -14,7 +14,7 @@ compatibility:
   grippers: []
   sensors: []
   runtimes: ["ros1"]
-verification:
+metadata_review:
   level: "unverified"
   notes: "Taxonomy validation should fail first."
   evidence: []

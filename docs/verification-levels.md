@@ -1,41 +1,45 @@
-# Verification Levels
+# Evidence Axes
 
-Verification levels describe what kind of evidence exists for a skill. They are not safety certifications.
+The manifest records three independent claim types. They are not a single maturity ladder, and none is a safety certification.
 
-## Levels
+## 1. Metadata Review
 
-### `unverified`
+`metadata_review.level` describes review of the manifest description, not execution of the software.
 
-No structured review has happened.
+- `unverified`: no structured review has happened.
+- `ai_indexed`: a tool or parser suggested the metadata; no owner or maintainer confirmed it.
+- `manifest_validated`: the YAML validates against the schema. This proves structure only.
+- `owner_confirmed`: the package owner confirmed that the manifest describes the intended package. A durable confirmation link is required.
 
-### `ai_indexed`
+Owner confirmation does not prove simulation performance, hardware behavior, compatibility, or safety.
 
-Metadata was suggested by a tool or parser. It has not been confirmed by the owner or a reviewer.
+## 2. Simulation Evidence
 
-### `manifest_validated`
+`simulation_support.supported` states whether a documented simulation path exists. `simulation_support.status` states what evidence was reviewed.
 
-The `robot_skill.yaml` manifest validates against the schema. This only proves metadata structure, not functional correctness.
+- `not_tested`: no simulation result is claimed. Use this even when the package could theoretically be simulated.
+- `source_reported`: the upstream source documents a simulation path or result. A durable source link is required; EXOKERN reproduction is not implied.
+- `reproduced`: the declared simulation path was independently run and linked with durable evidence.
 
-### `owner_confirmed`
+`source_reported` and `reproduced` require `supported: true` and at least one evidence link.
 
-The skill owner confirmed that the metadata describes the intended package.
+## 3. Hardware Evidence
 
-### `sim_tested`
+`hardware_tested.status` describes linked real-hardware evidence.
 
-The skill has evidence of simulation testing. The manifest must link to durable logs, reports, video, or commits.
+- `not_tested`: no real-hardware result is claimed.
+- `owner_reported`: the package owner reports a hardware result and the manifest links that evidence.
+- `lab_tested`: controlled lab-hardware evidence is linked.
+- `field_tested`: production-like or field evidence is linked.
 
-### `lab_tested`
+Every status above `not_tested` requires durable evidence. A field result on one workcell still does not guarantee compatibility on another.
 
-The skill has evidence of testing on controlled lab hardware. Durable evidence is required.
+## Evidence Links
 
-### `field_tested`
+Evidence may be a log, video, paper, report, dataset, commit, or other durable HTTPS resource. A source commit can prove which code was reviewed; by itself it does not prove that the code ran successfully.
 
-The skill has evidence of use in a production-like or real field environment. Durable evidence is required.
+When evidence is ambiguous, choose the weaker status and explain the gap in `notes`.
 
-## Important Boundary
+## Safety Boundary
 
-Verification level does not mean the skill is safe to run in a new workcell. Operators still need local safety review, dry runs, speed limits, guarding, and hardware-specific validation.
-
-`simulation_support` and `hardware_tested` make the evidence boundary explicit. A skill can support simulation without being hardware-tested, and `hardware_tested.status: not_tested` should be used whenever durable lab or field evidence is missing.
-
-Quickstart metadata should also carry a safety mode. Use `documentation_only`, `simulation_only`, `dry_run_only`, or `hardware_review_required` so the manifest does not imply that a copied command is safe to run on real hardware.
+Operators still need local compatibility review, dry runs, speed and force limits, guarding, stop behavior, and hardware-specific validation. Quickstart metadata should use `documentation_only`, `simulation_only`, `dry_run_only`, or `hardware_review_required` so copied commands do not imply safe execution.

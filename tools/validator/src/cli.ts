@@ -27,11 +27,14 @@ interface RobotSkillManifest {
   required_hardware?: string[];
   simulation_support?: {
     supported?: boolean;
+    status?: string;
     notes?: string;
+    evidence?: unknown[];
   };
   hardware_tested?: {
     status?: string;
     notes?: string;
+    evidence?: unknown[];
   };
   ros_interfaces?: {
     topics?: unknown[];
@@ -42,7 +45,7 @@ interface RobotSkillManifest {
     risk_grade?: string;
     assumptions?: string[];
   };
-  verification?: {
+  metadata_review?: {
     level?: string;
     evidence?: unknown[];
   };
@@ -120,18 +123,23 @@ function hasItems(value: unknown[] | undefined): boolean {
 }
 
 function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number; missing: string[] } {
+  const simulationStatus = manifest.simulation_support?.status;
+  const hardwareStatus = manifest.hardware_tested?.status;
   const checks: Array<[string, boolean]> = [
     ["what_it_does", hasText(manifest.what_it_does)],
     ["required_hardware", hasItems(manifest.required_hardware)],
-    ["simulation_support", typeof manifest.simulation_support?.supported === "boolean" && hasText(manifest.simulation_support?.notes)],
-    ["hardware_tested", hasText(manifest.hardware_tested?.status) && hasText(manifest.hardware_tested?.notes)],
+    ["simulation_support", typeof manifest.simulation_support?.supported === "boolean" && hasText(simulationStatus) && hasText(manifest.simulation_support?.notes)],
+    ["simulation evidence", simulationStatus === "not_tested" || hasItems(manifest.simulation_support?.evidence)],
+    ["hardware_tested", hasText(hardwareStatus) && hasText(manifest.hardware_tested?.notes)],
+    ["hardware evidence", hardwareStatus === "not_tested" || hasItems(manifest.hardware_tested?.evidence)],
     ["ros_interfaces", rosInterfaceCount(manifest) > 0],
     ["safety.assumptions", hasItems(manifest.safety?.assumptions)],
     ["known_limitations", hasItems(manifest.known_limitations)],
     ["out_of_scope_use", hasItems(manifest.out_of_scope_use)],
     ["quickstart.mode", hasText(manifest.quickstart?.mode)],
     ["quickstart.path", hasText(manifest.quickstart?.path)],
-    ["verification evidence", hasItems(manifest.verification?.evidence) || ["owner_confirmed", "sim_tested", "lab_tested", "field_tested"].includes(manifest.verification?.level ?? "")],
+    ["metadata_review", hasText(manifest.metadata_review?.level)],
+    ["metadata review evidence", manifest.metadata_review?.level !== "owner_confirmed" || hasItems(manifest.metadata_review?.evidence)],
   ];
   const passed = checks.filter(([, ok]) => ok).length;
   return {
@@ -147,12 +155,13 @@ Task categories: ${manifest.task?.categories?.join(", ") || "none declared"}
 Robot models: ${robotModels(manifest)}
 Required hardware: ${requiredHardware(manifest)}
 Simulation support: ${manifest.simulation_support?.supported ? "yes" : "no"}
-Hardware tested: ${manifest.hardware_tested?.status ?? "unknown"}
+Simulation evidence: ${manifest.simulation_support?.status ?? "unknown"}
+Hardware evidence: ${manifest.hardware_tested?.status ?? "unknown"}
 ROS interfaces: ${rosInterfaceCount(manifest)}
 Risk: ${manifest.safety?.risk_grade ?? "unknown"}
-Verification: ${manifest.verification?.level ?? "unknown"}
-Skill card completeness: ${completeness.percent}%
-Missing full-card fields: ${completeness.missing.length ? completeness.missing.join(", ") : "none"}
+Metadata review: ${manifest.metadata_review?.level ?? "unknown"}
+Review-field coverage: ${completeness.percent}%
+Missing review fields: ${completeness.missing.length ? completeness.missing.join(", ") : "none"}
 `);
 }
 

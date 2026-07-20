@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "org.realsenseai.realsense-ros.d435-d455-reference"
 name: "RealSense ROS 2 Camera — D435/D455 Reference"
 summary: "Reference manifest for reviewing RGB-D topics and setup assumptions in the upstream RealSense ROS 2 wrapper."
@@ -38,6 +38,7 @@ required_hardware:
 
 simulation_support:
   supported: false
+  status: "not_tested"
   environments: []
   notes: "This reference covers the physical camera wrapper. Recorded-data or simulated-camera workflows were not reviewed."
   evidence: []
@@ -57,6 +58,10 @@ ros_interfaces:
       type: "sensor_msgs/msg/Image"
       direction: "publish"
       required: true
+      frame: "camera_color_optical_frame"
+      qos:
+        reliability: "unknown"
+      notes: "Frame and QoS must be confirmed from the resolved camera configuration."
     - name: "/camera/camera/depth/camera_info"
       type: "sensor_msgs/msg/CameraInfo"
       direction: "publish"
@@ -65,6 +70,10 @@ ros_interfaces:
       type: "sensor_msgs/msg/Image"
       direction: "publish"
       required: true
+      frame: "camera_depth_optical_frame"
+      qos:
+        reliability: "unknown"
+      notes: "Frame and QoS must be confirmed from the resolved camera configuration."
     - name: "/tf_static"
       type: "tf2_msgs/msg/TFMessage"
       direction: "publish"
@@ -101,9 +110,9 @@ safety:
     - "Topic namespaces, stream profiles, QoS, intrinsics, and transforms are checked in the target ROS graph."
     - "Downstream software validates frames, timestamps, and data quality before using observations for motion."
 
-verification:
+metadata_review:
   level: "manifest_validated"
-  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.1. No device test is claimed."
+  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.2. No device test is claimed."
   evidence:
     - type: "commit"
       url: "https://github.com/realsenseai/realsense-ros/commit/6159ed62011e34b0edf48fcb4dd7f0a466de4daa"

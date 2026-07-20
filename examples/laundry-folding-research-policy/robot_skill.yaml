@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "com.exokern.examples.laundry-folding-research-policy"
 name: "Laundry Folding Research Policy Template"
 summary: "Research-oriented folding policy scaffold for deformable-object manipulation experiments."
@@ -42,6 +42,7 @@ required_hardware:
 
 simulation_support:
   supported: false
+  status: "not_tested"
   environments: []
   notes: "No simulator scene or reproducible evaluation environment is included in this example."
   evidence: []
@@ -80,7 +81,7 @@ safety:
     - "Treat the policy as research metadata until owner confirmation and test evidence exist."
     - "Do not infer industrial laundry compatibility from this template."
 
-verification:
+metadata_review:
   level: "ai_indexed"
   notes: "Example metadata only. Owner confirmation and testing evidence are missing."
   evidence: []

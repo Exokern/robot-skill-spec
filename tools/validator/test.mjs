@@ -26,6 +26,7 @@ const invalidCases = [
   ["hardware-tested-without-evidence.yaml", "evidence"],
   ["unsupported-runtime.yaml", "allowed values"],
   ["insecure-source-url.yaml", "must match pattern"],
+  ["contact-rich-without-safety.yaml", "must have required property 'safety'"],
 ];
 
 let failures = 0;
