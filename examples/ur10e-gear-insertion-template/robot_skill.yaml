@@ -7,7 +7,7 @@ version: "0.1.0"
 
 source:
   type: "github"
-  url: "https://github.com/example/ur10e-gear-insertion-template"
+  url: "https://github.com/Exokern/robot-skill-spec/tree/main/examples/ur10e-gear-insertion-template"
 
 package:
   type: "template"
@@ -42,13 +42,10 @@ required_hardware:
   - "Calibrated RGB-D camera mount"
 
 simulation_support:
-  supported: true
-  environments: ["isaac_lab"]
-  notes: "Example assumes simulation evidence only; real hardware requires a separate local review."
-  evidence:
-    - type: "report"
-      url: "https://example.com/reports/ur10e-gear-insertion-sim"
-      notes: "Placeholder simulation evidence URL for example structure."
+  supported: false
+  environments: []
+  notes: "Illustrative metadata only. No simulator scene, policy, or reproducible evaluation environment is included."
+  evidence: []
 
 hardware_tested:
   status: "not_tested"
@@ -85,13 +82,7 @@ outputs:
     type: "float_array"
     dimension: 6
 
-artifacts:
-  - type: "config"
-    path: "config/task.yaml"
-    optional: false
-  - type: "model"
-    path: "models/policy.onnx"
-    optional: true
+artifacts: []
 
 safety:
   real_robot_motion: true
@@ -108,17 +99,14 @@ safety:
     - "Insertion forces and stop conditions are bounded locally."
 
 verification:
-  level: "sim_tested"
-  notes: "Example assumes simulation evidence only."
-  evidence:
-    - type: "report"
-      url: "https://example.com/reports/ur10e-gear-insertion-sim"
-      notes: "Placeholder evidence URL for example structure."
+  level: "manifest_validated"
+  notes: "Illustrative metadata validates against the schema. No implementation, simulation run, or hardware result exists in this example."
+  evidence: []
 
 known_limitations:
   - "UR5e should be treated as possibly adaptable, not directly compatible."
-  - "Hardware contact behavior is not proven by this example."
-  - "The policy artifact is optional and may need retraining for a real fixture."
+  - "No runnable task, simulator scene, model artifact, or hardware evidence is included."
+  - "Hardware contact behavior is not proven by this illustrative example."
 
 out_of_scope_use:
   - "Unsupervised production insertion"
@@ -126,8 +114,7 @@ out_of_scope_use:
   - "Hardware execution without fresh simulation and safety review"
 
 quickstart:
-  mode: "simulation_only"
-  path: "config/task.yaml"
-  commands:
-    - "python train.py --task ur10e_gear_insertion"
-  notes: "Start from the task config and treat the launch path as simulation-only until local evidence exists."
+  mode: "documentation_only"
+  path: "examples/ur10e-gear-insertion-template/robot_skill.yaml"
+  commands: []
+  notes: "Review the manifest as a schema example. There is no runnable gear-insertion package in this directory."

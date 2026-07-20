@@ -1,0 +1,121 @@
+schema_version: "0.1"
+id: "org.universal-robots.ros2-driver.ur5e-reference"
+name: "Universal Robots ROS 2 Driver — UR5e Reference"
+summary: "Reference manifest for reviewing UR5e bringup and control interfaces in the upstream Universal Robots ROS 2 driver."
+what_it_does: "Describes the upstream ROS 2 driver surfaces used to bring up a UR5e, publish joint state, and accept controller goals; this manifest does not add a robot skill or prove a hardware deployment."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver"
+  commit: "76d7c9b0a430b832643d9e2a321f2c64f76c0d28"
+
+package:
+  type: "config_pack"
+  license: "BSD-3-Clause"
+  languages: ["c++", "python", "yaml"]
+  frameworks: ["ros2", "ros2_control", "moveit2"]
+
+task:
+  categories: ["config", "teleoperation"]
+  contact_rich: false
+  objects: []
+
+compatibility:
+  robots:
+    - vendor: "universal_robots"
+      models: ["ur5e"]
+      required_dof: 6
+      notes: "The upstream driver supports a broader UR family; this reference is intentionally narrowed to UR5e review."
+  grippers: []
+  sensors: []
+  runtimes: ["ros2", "moveit"]
+
+required_hardware:
+  - "Universal Robots UR5e and controller"
+  - "Linux host supported by the selected ROS 2 distribution"
+  - "External Control URCap and robot-side program configured from upstream instructions"
+  - "Locally reviewed emergency-stop, guarding, and speed configuration"
+
+simulation_support:
+  supported: true
+  environments: ["ros2"]
+  notes: "The upstream documentation provides a URSim path. EXOKERN did not run or reproduce it for this reference manifest."
+  evidence:
+    - type: "other"
+      url: "https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/simulation.html"
+      notes: "Upstream simulation documentation; not an EXOKERN test result."
+
+hardware_tested:
+  status: "not_tested"
+  notes: "EXOKERN validated this manifest structure but did not test the upstream driver on a UR5e for this example."
+  evidence: []
+
+ros_interfaces:
+  topics:
+    - name: "/joint_states"
+      type: "sensor_msgs/msg/JointState"
+      direction: "publish"
+      required: true
+      notes: "Controller namespaces and prefixes can change the resolved topic name."
+  services: []
+  actions:
+    - name: "/joint_trajectory_controller/follow_joint_trajectory"
+      type: "control_msgs/action/FollowJointTrajectory"
+      direction: "goal"
+      required: false
+      notes: "Representative controller action from the upstream configuration; local controller selection still applies."
+
+inputs:
+  - name: "joint_trajectory_goal"
+    type: "control_msgs/action/FollowJointTrajectory"
+    dimension: 6
+
+outputs:
+  - name: "joint_state"
+    type: "sensor_msgs/msg/JointState"
+    dimension: 6
+
+artifacts:
+  - type: "ros_launch"
+    path: "ur_robot_driver/launch/ur_control.launch.py"
+    optional: false
+  - type: "config"
+    path: "ur_robot_driver/config/ur_controllers.yaml"
+    optional: false
+
+safety:
+  real_robot_motion: true
+  risk_grade: "high"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  notes: "A driver interface can command real hardware. Follow upstream setup and perform a local safety review before enabling motion."
+  assumptions:
+    - "The robot model, controller generation, calibration, and ROS 2 distribution match the upstream instructions."
+    - "The operator has reviewed robot-side configuration and the selected controller."
+    - "Emergency-stop, protective-stop, guarding, and speed behavior are validated locally."
+    - "A simulator or non-actuating review is completed before real motion."
+
+verification:
+  level: "manifest_validated"
+  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.1. No runtime or hardware claim is made."
+  evidence:
+    - type: "commit"
+      url: "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/commit/76d7c9b0a430b832643d9e2a321f2c64f76c0d28"
+      notes: "Pinned source snapshot used for metadata review; not functional evidence."
+
+known_limitations:
+  - "This reference covers UR5e review only, although the upstream repository supports more UR models."
+  - "Resolved topics, controller names, and capabilities depend on launch arguments and ROS 2 distribution."
+  - "EXOKERN did not reproduce installation, simulation, or hardware behavior for this manifest."
+
+out_of_scope_use:
+  - "Treating upstream project support as EXOKERN hardware verification"
+  - "Contact-rich or production motion without application-specific validation"
+  - "Copying launch commands before completing robot-side setup and calibration"
+
+quickstart:
+  mode: "documentation_only"
+  path: "https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/installation/installation.html"
+  commands: []
+  notes: "Start with the upstream installation and robot-setup documentation. Commands are intentionally omitted from this review manifest."

@@ -1,0 +1,79 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const output = join(root, "_site");
+const exampleRoot = join(root, "examples");
+const schema = JSON.parse(readFileSync(join(root, "schemas/robot_skill.schema.json"), "utf8"));
+
+rmSync(output, { recursive: true, force: true });
+mkdirSync(output, { recursive: true });
+cpSync(join(root, "site"), output, { recursive: true });
+
+mkdirSync(join(output, "schema"), { recursive: true });
+cpSync(join(root, "schemas/robot_skill.schema.json"), join(output, "schema/robot_skill.schema.json"));
+
+mkdirSync(join(output, "docs"), { recursive: true });
+for (const file of readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md"))) {
+  cpSync(join(root, "docs", file), join(output, "docs", file));
+}
+cpSync(join(root, "ROADMAP.md"), join(output, "ROADMAP.md"));
+cpSync(join(root, "CHANGELOG.md"), join(output, "CHANGELOG.md"));
+
+const examples = readdirSync(exampleRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .filter((entry) => existsSync(join(exampleRoot, entry.name, "robot_skill.yaml")))
+  .map((entry) => {
+    const slug = entry.name;
+    const sourcePath = join(exampleRoot, slug, "robot_skill.yaml");
+    const raw = readFileSync(sourcePath, "utf8");
+    const manifest = parseYaml(raw);
+    const reference = !manifest.source?.url?.includes("github.com/Exokern/robot-skill-spec");
+
+    mkdirSync(join(output, "examples", slug), { recursive: true });
+    cpSync(sourcePath, join(output, "examples", slug, "robot_skill.yaml"));
+
+    return {
+      slug,
+      kind: reference ? "upstream_reference" : "illustrative_template",
+      name: manifest.name,
+      summary: manifest.summary,
+      what_it_does: manifest.what_it_does,
+      package_type: manifest.package?.type,
+      task_categories: manifest.task?.categories ?? [],
+      contact_rich: manifest.task?.contact_rich ?? false,
+      robots: manifest.compatibility?.robots ?? [],
+      sensors: manifest.compatibility?.sensors ?? [],
+      runtimes: manifest.compatibility?.runtimes ?? [],
+      simulation_supported: manifest.simulation_support?.supported ?? false,
+      hardware_status: manifest.hardware_tested?.status ?? "not declared",
+      verification_level: manifest.verification?.level,
+      evidence_count: manifest.verification?.evidence?.length ?? 0,
+      risk_grade: manifest.safety?.risk_grade ?? "not declared",
+      quickstart_mode: manifest.quickstart?.mode ?? "not declared",
+      source_url: manifest.source?.url,
+      source_commit: manifest.source?.commit,
+      limitations: manifest.known_limitations ?? [],
+      out_of_scope: manifest.out_of_scope_use ?? [],
+      raw,
+    };
+  })
+  .sort((left, right) => {
+    const kindOrder = { upstream_reference: 0, illustrative_template: 1 };
+    return kindOrder[left.kind] - kindOrder[right.kind] || left.name.localeCompare(right.name);
+  });
+
+mkdirSync(join(output, "data"), { recursive: true });
+writeFileSync(
+  join(output, "data/examples.json"),
+  `${JSON.stringify({
+    schema_version: "0.1",
+    schema_field_count: Object.keys(schema.properties ?? {}).length,
+    examples,
+  }, null, 2)}\n`,
+);
+writeFileSync(join(output, ".nojekyll"), "\n");
+
+process.stdout.write(`Built documentation with ${examples.length} manifests and ${Object.keys(schema.properties ?? {}).length} top-level schema fields.\n`);
