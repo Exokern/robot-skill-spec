@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "org.example.invalid.hardware-without-evidence"
 name: "Invalid Hardware Claim"
 summary: "Invalid fixture for a lab-tested hardware claim without durable evidence."
@@ -18,7 +18,7 @@ hardware_tested:
   status: "lab_tested"
   notes: "This status must fail because no evidence is linked."
   evidence: []
-verification:
+metadata_review:
   level: "manifest_validated"
   notes: "Structure-only claim."
   evidence: []

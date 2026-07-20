@@ -12,36 +12,54 @@
     <meta property="og:image" content="https://exokern.github.io/robot-skill-spec/social-preview.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://exokern.github.io/robot-skill-spec/">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="icon" href="favicon-light.png" type="image/png" media="(prefers-color-scheme: light)">
+    <link rel="icon" href="favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="exokern-wordmark.png" as="image">
+    <script>
+      (() => {
+        const stored = localStorage.getItem("exokern-theme") || "system";
+        const dark = stored === "dark" || (stored === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themePreference = stored;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#171713" : "#f7f7f4");
+      })();
+    </script>
     <link rel="stylesheet" href="styles.css">
     <title>EXOKERN Robot Skill Spec</title>
   </head>
   <body>
     <a class="skip-link" href="#manifest-explorer">Skip to manifest explorer</a>
 
-    <header class="site-header">
-      <a class="brand" href="https://exokern.com" aria-label="EXOKERN home">EXOKERN</a>
-      <span class="header-divider" aria-hidden="true"></span>
-      <a class="project-name" href="./">Robot Skill Spec</a>
-      <nav aria-label="Project links">
-        <a href="schema/robot_skill.schema.json">Schema</a>
-        <a href="https://github.com/Exokern/robot-skill-spec">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
+    <div class="site-nav-wrap">
+      <header class="site-header">
+        <a class="brand" href="https://exokern.com" aria-label="EXOKERN home"><img src="exokern-wordmark.png" alt="EXOKERN" width="154" height="20"></a>
+        <a class="project-name" href="./">Robot Skill Spec</a>
+        <nav aria-label="Project links">
+          <a href="schema/robot_skill.schema.json">Schema</a>
+          <a href="https://github.com/Exokern/robot-skill-spec">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+      </header>
+    </div>
 
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <p class="overline">Open metadata for robot skills</p>
+        <p class="overline"><span class="status-dot" aria-hidden="true"></span> Public draft · Schema 0.2</p>
         <div class="hero-grid">
           <div>
             <h1 id="page-title">Know what a robot skill needs before you try to run it.</h1>
-            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository.</p>
+            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository. It is review metadata, not a runtime or safety certification.</p>
             <div class="hero-actions">
               <a class="primary-link" href="#manifest-explorer">Explore manifests</a>
               <a href="https://github.com/Exokern/robot-skill-spec">View on GitHub <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <dl class="stats" aria-label="Specification summary">
-            <div><dt id="schema-stat">0.1</dt><dd>schema version</dd></div>
+            <div><dt id="schema-stat">0.2</dt><dd>public draft schema</dd></div>
             <div><dt id="field-stat">—</dt><dd>top-level fields</dd></div>
             <div><dt id="example-stat">—</dt><dd>review examples</dd></div>
             <div><dt>Apache-2.0</dt><dd>open license</dd></div>
@@ -58,7 +76,7 @@
           <li><span>01</span><strong>Task</strong><p>What work is the package meant to perform?</p><code>task · inputs · outputs</code></li>
           <li><span>02</span><strong>Conditions</strong><p>Which robot, sensor, runtime, and hardware assumptions apply?</p><code>compatibility</code></li>
           <li><span>03</span><strong>Action</strong><p>What does it expose, consume, and produce?</p><code>interfaces · artifacts</code></li>
-          <li><span>04</span><strong>Check</strong><p>What has actually been validated or tested?</p><code>verification · evidence</code></li>
+          <li><span>04</span><strong>Check</strong><p>Which metadata, simulation, and hardware claims have evidence?</p><code>three independent axes</code></li>
           <li><span>05</span><strong>Stop</strong><p>Where should a reviewer pause before use?</p><code>safety · limitations</code></li>
         </ol>
       </section>
@@ -78,7 +96,7 @@
           <article class="skill-card" id="skill-card" aria-live="polite">
             <div class="card-topline">
               <span class="kind-badge" id="card-kind">Loading</span>
-              <span class="verification-badge" id="card-verification">—</span>
+              <span class="verification-badge" id="card-metadata-review">—</span>
             </div>
             <h3 id="card-name">Loading manifest…</h3>
             <p class="card-summary" id="card-summary"></p>
@@ -92,6 +110,7 @@
               <div><dt>Package</dt><dd id="card-package">—</dd></div>
               <div><dt>Target</dt><dd id="card-target">—</dd></div>
               <div><dt>Runtime</dt><dd id="card-runtime">—</dd></div>
+              <div><dt>Simulation</dt><dd id="card-simulation">—</dd></div>
               <div><dt>Hardware</dt><dd id="card-hardware">—</dd></div>
               <div><dt>Risk</dt><dd id="card-risk">—</dd></div>
               <div><dt>Evidence</dt><dd id="card-evidence">—</dd></div>
@@ -124,14 +143,16 @@
       <section class="verification" aria-labelledby="verification-title">
         <div class="section-intro">
           <p class="overline">Evidence before adjectives</p>
-          <h2 id="verification-title">A valid manifest is not a proven skill.</h2>
+          <h2 id="verification-title">Three axes. No invented maturity score.</h2>
         </div>
         <div class="verification-body">
-          <div class="ladder" aria-label="Verification level progression">
-            <span>unverified</span><span>ai indexed</span><span>manifest validated</span><span>owner confirmed</span><span>sim tested</span><span>lab tested</span><span>field tested</span>
+          <div class="evidence-axes" aria-label="Independent evidence axes">
+            <div><span>Metadata review</span><strong>unverified → owner confirmed</strong><small>Who reviewed the description</small></div>
+            <div><span>Simulation evidence</span><strong>not tested → reproduced</strong><small>What ran in simulation</small></div>
+            <div><span>Hardware evidence</span><strong>not tested → field tested</strong><small>What ran on real hardware</small></div>
           </div>
-          <p>The schema requires linked evidence for simulation, lab, and field claims. Every level still needs local compatibility and safety review before use in a new workcell.</p>
-          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/verification-levels.md">Read verification semantics <span aria-hidden="true">↗</span></a>
+          <p>Metadata validation does not upgrade a simulation or hardware claim. Positive evidence statuses require durable links, and every new workcell still needs local compatibility and safety review.</p>
+          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/verification-levels.md">Read evidence semantics <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
@@ -168,8 +189,24 @@ npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml</code
     </main>
 
     <footer>
-      <p>Maintained by <a href="https://exokern.com">EXOKERN</a> for open robotics infrastructure.</p>
-      <p><a href="https://github.com/Exokern/robot-skill-spec/blob/main/LICENSE">Apache-2.0</a></p>
+      <div class="footer-brand">
+        <img src="exokern-wordmark.png" alt="EXOKERN" width="154" height="20">
+        <p>Public technical work for inspectable robot-skill metadata.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Exokern/robot-skill-spec">Spec repository</a>
+        <a href="https://exokern.github.io/awesome-ros2-robot-drivers/">ROS 2 driver index</a>
+        <a href="https://skills.exokern.com">Skill registry</a>
+        <a href="https://exokern.com">exokern.com</a>
+      </div>
+      <div class="footer-meta">
+        <p>Public draft · Apache-2.0</p>
+        <div class="theme-control" role="group" aria-label="Color theme">
+          <button type="button" data-theme-option="system">System</button>
+          <button type="button" data-theme-option="light">Light</button>
+          <button type="button" data-theme-option="dark">Dark</button>
+        </div>
+      </div>
     </footer>
 
     <noscript>The manifest explorer requires JavaScript. All examples remain available in the <a href="https://github.com/Exokern/robot-skill-spec/tree/main/examples">GitHub repository</a>.</noscript>

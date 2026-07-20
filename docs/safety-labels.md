@@ -32,6 +32,8 @@ Set `safety.requires_operator_confirmation: true` when human review or approval 
 
 Set `safety.dry_run_required: true` when a simulator, low-speed test, or no-actuation mode should be required before any real-world use.
 
+Schema `0.2` enforces conservative minimums for `task.contact_rich: true`: `risk_grade: contact_rich`, operator confirmation, a dry run, known limitations, out-of-scope uses, and a bounded quickstart are required. These are documentation guardrails, not proof that the task is safe.
+
 ## Safety Language To Avoid
 
 Do not write:

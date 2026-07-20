@@ -1,0 +1,19 @@
+schema_version: "0.2"
+id: "org.example.invalid.contact-rich-without-safety"
+name: "Invalid Contact-Rich Claim"
+summary: "Invalid fixture for contact-rich metadata without required safety boundaries."
+version: "0.1.0"
+package:
+  type: "template"
+  license: "Apache-2.0"
+task:
+  categories: ["insertion"]
+  contact_rich: true
+compatibility:
+  robots: []
+  grippers: []
+  sensors: []
+  runtimes: ["unknown"]
+metadata_review:
+  level: "manifest_validated"
+  notes: "Structure-only claim."
