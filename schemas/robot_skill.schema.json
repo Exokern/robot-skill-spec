@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.exokern.com/schemas/robot_skill.schema.json",
   "title": "EXOKERN Robot Skill Manifest",
-  "description": "Metadata manifest for robot skills, policies, model packs, datasets, and configuration packs. This schema describes compatibility and verification metadata; it does not execute or certify robot code.",
+  "description": "Metadata manifest for what a robot skill or supporting package does, needs, exposes, and has actually proven. The schema supports technical review; it does not execute code, guarantee compatibility, or certify safety.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -49,15 +49,20 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["type", "url"],
       "properties": {
         "type": {
           "enum": ["github", "upload", "paper", "external"]
         },
         "url": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Durable HTTPS link to the public source."
         },
         "commit": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{7,40}$",
+          "description": "Optional source commit used for the metadata review."
         }
       }
     },
@@ -576,12 +581,76 @@
           "enum": ["log", "video", "paper", "report", "dataset", "commit", "other"]
         },
         "url": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Durable HTTPS link to the evidence."
         },
         "notes": {
           "type": "string"
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "enum": ["sim_tested", "lab_tested", "field_tested"]
+              }
+            },
+            "required": ["level"]
+          }
+        },
+        "required": ["verification"]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "type": "object",
+            "required": ["evidence"],
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hardware_tested": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": ["lab_tested", "field_tested"]
+              }
+            },
+            "required": ["status"]
+          }
+        },
+        "required": ["hardware_tested"]
+      },
+      "then": {
+        "properties": {
+          "hardware_tested": {
+            "type": "object",
+            "required": ["evidence"],
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

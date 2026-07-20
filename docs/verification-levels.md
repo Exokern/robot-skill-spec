@@ -22,15 +22,15 @@ The skill owner confirmed that the metadata describes the intended package.
 
 ### `sim_tested`
 
-The skill has evidence of simulation testing. The manifest should link to logs, reports, video, or commits when possible.
+The skill has evidence of simulation testing. The manifest must link to durable logs, reports, video, or commits.
 
 ### `lab_tested`
 
-The skill has evidence of testing on controlled lab hardware.
+The skill has evidence of testing on controlled lab hardware. Durable evidence is required.
 
 ### `field_tested`
 
-The skill has evidence of use in a production-like or real field environment.
+The skill has evidence of use in a production-like or real field environment. Durable evidence is required.
 
 ## Important Boundary
 

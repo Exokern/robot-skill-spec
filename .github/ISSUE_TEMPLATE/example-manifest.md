@@ -9,7 +9,15 @@ labels: good first issue
 
 ## Source repository or reference
 
+## Example boundary
+
+- [ ] Upstream reference with a pinned source commit
+- [ ] Illustrative template with no implementation claim
+
 ## What should the manifest demonstrate?
 
 ## Notes
 
+## Evidence boundary
+
+What was reviewed, and what remains untested or unknown?

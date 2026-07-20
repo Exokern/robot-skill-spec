@@ -1,94 +1,84 @@
 # EXOKERN Robot Skill Spec
 
-An open metadata format for robot skills, policies, model packs, datasets, and configuration packs.
+[![Spec checks](https://github.com/Exokern/robot-skill-spec/actions/workflows/validate.yml/badge.svg)](https://github.com/Exokern/robot-skill-spec/actions/workflows/validate.yml)
+[![Schema version](https://img.shields.io/badge/schema-0.1-26251e)](schemas/robot_skill.schema.json)
+[![License](https://img.shields.io/badge/license-Apache--2.0-26251e)](LICENSE)
 
-Robot skills are hard to discover, compare, and reuse because every project describes compatibility differently. This spec defines a common structure for what a skill does, supported robots, required hardware and sensors, runtime, ROS interfaces, simulation support, hardware testing, evidence level, limitations, safety assumptions, and quickstart path.
+**One manifest for what a robot skill does, needs, exposes, and has actually proven.**
 
-The goal is simple: make robot skills searchable, comparable, and compatibility-aware before anyone tries to run them on real hardware.
+Robot software is usually documented for installation, not for comparison. Before reviewing or adapting a skill, an engineer still has to reconstruct its task, hardware assumptions, interfaces, evidence, and operating limits from scattered files.
 
-## What This Project Is
+`robot_skill.yaml` puts those facts in one machine-readable skill card. The spec is designed for discovery and technical review before anyone attempts to run software on a robot.
 
-- A metadata format for robot skills
-- A JSON Schema for `robot_skill.yaml`
-- A taxonomy for robots, sensors, runtimes, tasks, and verification levels
-- A repeatable skill-card structure for compatibility, evidence, limitations, and quickstart review
-- A reference validator CLI
-- A starting point for community discussion
+[Read the documentation](https://exokern.github.io/robot-skill-spec/) · [View the schema](schemas/robot_skill.schema.json) · [Browse examples](examples/) · [See the roadmap](ROADMAP.md)
 
-## What This Project Is Not
+## The Five Questions
 
-- It does not execute robot code
-- It does not guarantee hardware compatibility
-- It does not certify safety
-- It is not a one-click robot app store
-- It is not the EXOKERN hosted registry platform
+| Review step | Manifest fields | Question answered |
+| --- | --- | --- |
+| **Task** | `task`, `what_it_does`, `inputs`, `outputs` | What work is this package meant to perform? |
+| **Conditions** | `compatibility`, `required_hardware`, `simulation_support` | Which robot, sensor, runtime, and workcell assumptions does it need? |
+| **Action** | `ros_interfaces`, `artifacts`, `quickstart` | What does it expose, consume, and produce? |
+| **Check** | `verification`, `hardware_tested`, `evidence` | What has actually been validated, simulated, or tested? |
+| **Stop** | `safety`, `known_limitations`, `out_of_scope_use` | Where should a reviewer stop and investigate before use? |
 
-## Repository Layout
+The manifest does not turn those answers into guarantees. It makes the claims and unknowns visible enough to review.
 
-```text
-robot-skill-spec/
-├── schemas/
-│   └── robot_skill.schema.json
-├── examples/
-│   ├── ur5e-safe-move/
-│   ├── ur10e-gear-insertion-template/
-│   ├── realsense-object-pose-config/
-│   └── laundry-folding-research-policy/
-├── docs/
-│   ├── taxonomy.md
-│   ├── compatibility.md
-│   ├── verification-levels.md
-│   ├── safety-labels.md
-│   └── submission-guidelines.md
-└── tools/
-    └── validator/
-```
+## A Skill Card At A Glance
+
+The repository includes both upstream-reference manifests and clearly marked illustrative templates.
+
+| Example | Source | Package | Robot or sensor | Verification |
+| --- | --- | --- | --- | --- |
+| [Universal Robots ROS 2 driver](examples/universal-robots-ros2-driver/robot_skill.yaml) | Upstream repository | `config_pack` | UR5e | `manifest_validated` |
+| [RealSense ROS 2 camera](examples/realsense-ros2-camera/robot_skill.yaml) | Upstream repository | `config_pack` | D435 / D455 | `manifest_validated` |
+| [UR10e gear insertion](examples/ur10e-gear-insertion-template/robot_skill.yaml) | Illustrative template | `template` | UR10e | `manifest_validated` |
+| [Laundry folding policy](examples/laundry-folding-research-policy/robot_skill.yaml) | Illustrative template | `template` | Custom research platform | `ai_indexed` |
+
+Reference manifests describe public upstream software from its documentation; they are not endorsements or EXOKERN hardware tests. Illustrative templates demonstrate schema structure and do not point to runnable packages.
 
 ## Quick Start
 
-Install dependencies and build the reference validator:
+The reference CLI is currently distributed from this repository. A registry package will only be documented after the first tagged release.
 
 ```bash
-npm install
-npm run build
+git clone https://github.com/Exokern/robot-skill-spec.git
+cd robot-skill-spec
+npm ci
+npm test
 ```
 
-Validate an example manifest:
+Validate one manifest:
 
 ```bash
-npm run validate -- examples/ur5e-safe-move/robot_skill.yaml
+npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml
 ```
 
-Expected output:
+Expected summary:
 
 ```text
 Valid robot_skill.yaml
-Package type: skill_pack
-Task categories: teleoperation
+Package type: config_pack
+Task categories: config, teleoperation
 Robot models: universal_robots / ur5e
-Required hardware: Universal Robots UR5e controller, Configured emergency stop, Speed-limited workcell
-Simulation support: no
 Hardware tested: not_tested
-ROS interfaces: 3
-Risk: medium
-Verification: owner_confirmed
-Skill card completeness: 100%
-Missing full-card fields: none
+Risk: high
+Verification: manifest_validated
 ```
 
 ## Minimal Manifest
 
-The schema accepts a minimum manifest for indexing. This keeps lightweight community submissions possible.
+The schema accepts a minimum manifest for indexing. Higher verification levels need additional evidence and a fuller skill card.
 
 ```yaml
 schema_version: "0.1"
 id: "org.example.ur5e.safe-move"
-name: "UR5e Safe Move Skill"
-summary: "Conservative ROS 2 motion template for UR5e dry-run joint moves."
+name: "UR5e Safe Move Template"
+summary: "Metadata template for a bounded UR5e joint-space motion review."
 version: "0.1.0"
 
 package:
-  type: "skill_pack"
+  type: "template"
   license: "Apache-2.0"
 
 task:
@@ -105,90 +95,63 @@ compatibility:
   runtimes: ["ros2"]
 
 verification:
-  level: "owner_confirmed"
-  notes: "Example manifest only. Not a safety certification."
+  level: "unverified"
+  notes: "Metadata template only. No functional or hardware evidence is included."
 ```
 
-## Full Skill Card
+See [Manifest Anatomy](docs/manifest-anatomy.md) for the full field flow and [Submission Guidelines](docs/submission-guidelines.md) for review expectations.
 
-A full skill card is expected for owner-confirmed listings and quickstart candidates. The validator reports completeness without rejecting minimum manifests.
+## Verification Is A Claim Boundary
 
-```yaml
-what_it_does: "Accepts a bounded UR5e joint target and prepares a conservative ROS 2 trajectory path for dry-run review before any real robot motion."
+The verification ladder separates structure from proof:
 
-required_hardware:
-  - "Universal Robots UR5e controller"
-  - "Configured emergency stop"
-
-simulation_support:
-  supported: false
-  environments: []
-  notes: "No simulator scene is included."
-  evidence: []
-
-hardware_tested:
-  status: "not_tested"
-  notes: "Example metadata only; no hardware evidence is included."
-  evidence: []
-
-ros_interfaces:
-  topics:
-    - name: "/joint_states"
-      type: "sensor_msgs/msg/JointState"
-      direction: "subscribe"
-      required: true
-  services: []
-  actions: []
-
-inputs: []
-outputs: []
-artifacts: []
-
-safety:
-  real_robot_motion: true
-  risk_grade: "medium"
-  requires_operator_confirmation: true
-  dry_run_required: true
-  assumptions:
-    - "Operator reviews the target and speed limits before enabling hardware."
-
-known_limitations:
-  - "No simulator scene or hardware evidence is bundled with this example."
-
-out_of_scope_use:
-  - "Contact-rich manipulation"
-  - "Autonomous production motion"
-
-quickstart:
-  mode: "dry_run_only"
-  path: "launch/safe_move.launch.py"
-  commands: []
-  notes: "Start from the launch file and keep the robot in dry-run or low-speed review mode."
+```text
+unverified → ai_indexed → manifest_validated → owner_confirmed
+                                              ↘ sim_tested → lab_tested → field_tested
 ```
 
-Compatibility fields are machine-readable matching inputs. `required_hardware` is a human-readable setup checklist; repeat critical setup items there even when a gripper or sensor is already represented structurally under `compatibility`.
+`manifest_validated` only means that metadata matches the schema. `sim_tested`, `lab_tested`, and `field_tested` require durable evidence links. None of these levels is a safety certification or a compatibility guarantee for a new workcell.
 
-## Contribution Focus
+Read [Verification Levels](docs/verification-levels.md), [Compatibility](docs/compatibility.md), and [Safety Labels](docs/safety-labels.md) before raising a claim.
 
-The highest-value contributions are:
+## What This Project Is
 
-- Example `robot_skill.yaml` files for real robot stacks
-- Taxonomy improvements for robots, grippers, sensors, runtimes, and tasks
-- Compatibility rules for robot families, action spaces, frames, sensors, and runtimes
-- ROS topic, service, and action interface contracts
-- Verification-level language for simulation, lab, and field evidence
-- Known limitations, out-of-scope use, safety assumptions, and quickstart paths
-- Safety labels for contact-rich and real-robot-motion skills
+- A JSON Schema for `robot_skill.yaml`
+- A shared vocabulary for task, compatibility, interfaces, evidence, and limits
+- A reference validator CLI
+- Reference manifests and conservative templates
+- A public starting point for interoperable robot-skill metadata
 
-Out of scope:
+## What This Project Is Not
 
-- Marketplace features
-- Hosted backend code
-- AI metadata extraction
-- User accounts
-- Upload pipelines
-- Robot execution or installation
+- A runtime or robot-code executor
+- A guarantee that software will work on specific hardware
+- A safety certification
+- A package installer or one-click robot app store
+- The hosted EXOKERN registry
+
+## Repository Layout
+
+```text
+robot-skill-spec/
+├── schemas/                 # Canonical JSON Schema
+├── examples/                # Upstream references and illustrative templates
+├── docs/                    # Semantics and contribution guidance
+├── test/fixtures/invalid/   # Contract and claim-boundary tests
+├── tools/validator/         # Reference CLI
+└── site/                    # Source for the GitHub Pages documentation
+```
+
+## Contributing
+
+The most useful contributions are real-source manifests, missing compatibility semantics, and evidence-backed taxonomy changes. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and open an issue before changing schema meaning.
+
+Please do not submit broad compatibility or test claims without a durable public source. Unknown is better than guessed.
+
+## Project Status
+
+The schema is pre-1.0 and will evolve from real manifests. See [ROADMAP.md](ROADMAP.md) for the first release gates and [CHANGELOG.md](CHANGELOG.md) for semantic changes.
 
 ## License
 
-Apache-2.0. See [LICENSE](./LICENSE).
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

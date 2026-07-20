@@ -1,0 +1,20 @@
+schema_version: "0.1"
+id: "org.example.invalid.sim-without-evidence"
+name: "Invalid Simulation Claim"
+summary: "Invalid fixture for a simulation-tested claim without durable evidence."
+version: "0.1.0"
+package:
+  type: "template"
+  license: "Apache-2.0"
+task:
+  categories: ["simulation"]
+  contact_rich: false
+compatibility:
+  robots: []
+  grippers: []
+  sensors: []
+  runtimes: ["isaac_lab"]
+verification:
+  level: "sim_tested"
+  notes: "This claim must fail because no evidence is linked."
+  evidence: []
