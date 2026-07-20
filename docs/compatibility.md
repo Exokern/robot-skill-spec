@@ -18,7 +18,7 @@ Use when declared requirements match the user profile closely:
 - required sensors are present
 - runtime requirements overlap
 - ROS topic, service, or action contracts can be satisfied
-- verification level is strong enough for the user's intended review stage
+- metadata, simulation, and hardware evidence are strong enough for the user's intended review stage
 
 ### Possibly Adaptable
 
@@ -30,6 +30,17 @@ Use when the skill may be useful but is not a direct match:
 - runtime requires porting
 
 Example: a UR10e gear assembly template may be possibly adaptable to UR5e, but it is not directly compatible because embodiment, reach, payload, and action-space assumptions differ.
+
+Before treating a same-vendor, different-model package as adaptable, compare at least:
+
+- degrees of freedom, joint limits, reach, payload, and repeatability
+- controller generation, command mode, update rate, and supported control interfaces
+- base, tool, sensor, and object frames plus required calibration procedures
+- end-effector geometry, mounting, stroke, payload, and tool-center-point definition
+- collision geometry, fixture clearances, guarding, speed limits, and stop behavior
+- ROS 2 distribution, driver version, namespaces, interface types, and QoS requirements
+
+Record each unresolved difference as a limitation. A vendor-family match alone is never enough for `Compatible`.
 
 ### Template Only
 
@@ -60,7 +71,7 @@ Use when a hard requirement fails:
 - Missing required runtime is a hard fail.
 - Missing required ROS interfaces should block a quickstart until mapped or adapted.
 - Unknown fields reduce confidence.
-- Contact-rich skills with weak verification should be template-only or possibly adaptable, not compatible.
+- Contact-rich skills with weak evidence should be template-only or possibly adaptable, not compatible.
 
 ## Open Questions
 

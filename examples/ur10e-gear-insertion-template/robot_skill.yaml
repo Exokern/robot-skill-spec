@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "com.exokern.examples.ur10e-gear-insertion-template"
 name: "UR10e Gear Insertion Template"
 summary: "Contact-rich gear insertion template for UR10e assembly experiments."
@@ -43,6 +43,7 @@ required_hardware:
 
 simulation_support:
   supported: false
+  status: "not_tested"
   environments: []
   notes: "Illustrative metadata only. No simulator scene, policy, or reproducible evaluation environment is included."
   evidence: []
@@ -58,6 +59,12 @@ ros_interfaces:
       type: "sensor_msgs/msg/Image"
       direction: "subscribe"
       required: true
+      frame: "camera_depth_optical_frame"
+      qos:
+        reliability: "best_effort"
+        durability: "volatile"
+        history: "keep_last"
+        depth: 5
     - name: "/joint_states"
       type: "sensor_msgs/msg/JointState"
       direction: "subscribe"
@@ -98,7 +105,7 @@ safety:
     - "Operator keeps the cell supervised during any contact-rich trial."
     - "Insertion forces and stop conditions are bounded locally."
 
-verification:
+metadata_review:
   level: "manifest_validated"
   notes: "Illustrative metadata validates against the schema. No implementation, simulation run, or hardware result exists in this example."
   evidence: []

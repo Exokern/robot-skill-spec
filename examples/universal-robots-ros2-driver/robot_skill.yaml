@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 id: "org.universal-robots.ros2-driver.ur5e-reference"
 name: "Universal Robots ROS 2 Driver — UR5e Reference"
 summary: "Reference manifest for reviewing UR5e bringup and control interfaces in the upstream Universal Robots ROS 2 driver."
@@ -39,6 +39,7 @@ required_hardware:
 
 simulation_support:
   supported: true
+  status: "source_reported"
   environments: ["ros2"]
   notes: "The upstream documentation provides a URSim path. EXOKERN did not run or reproduce it for this reference manifest."
   evidence:
@@ -96,9 +97,9 @@ safety:
     - "Emergency-stop, protective-stop, guarding, and speed behavior are validated locally."
     - "A simulator or non-actuating review is completed before real motion."
 
-verification:
+metadata_review:
   level: "manifest_validated"
-  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.1. No runtime or hardware claim is made."
+  notes: "Metadata was reviewed against the pinned upstream source and validates against schema 0.2. No runtime or hardware claim is made."
   evidence:
     - type: "commit"
       url: "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/commit/76d7c9b0a430b832643d9e2a321f2c64f76c0d28"

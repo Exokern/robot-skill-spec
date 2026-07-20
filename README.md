@@ -1,14 +1,15 @@
 # EXOKERN Robot Skill Spec
 
 [![Spec checks](https://github.com/Exokern/robot-skill-spec/actions/workflows/validate.yml/badge.svg)](https://github.com/Exokern/robot-skill-spec/actions/workflows/validate.yml)
-[![Schema version](https://img.shields.io/badge/schema-0.1-26251e)](schemas/robot_skill.schema.json)
+[![Schema version](https://img.shields.io/badge/schema-0.2-26251e)](schemas/robot_skill.schema.json)
+[![Status](https://img.shields.io/badge/status-public_draft-f54e00)](ROADMAP.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-26251e)](LICENSE)
 
 **One manifest for what a robot skill does, needs, exposes, and has actually proven.**
 
 Robot software is usually documented for installation, not for comparison. Before reviewing or adapting a skill, an engineer still has to reconstruct its task, hardware assumptions, interfaces, evidence, and operating limits from scattered files.
 
-`robot_skill.yaml` puts those facts in one machine-readable skill card. The spec is designed for discovery and technical review before anyone attempts to run software on a robot.
+`robot_skill.yaml` puts those facts in one machine-readable skill card. The public draft is designed for discovery and technical review before anyone attempts to run software on a robot.
 
 [Read the documentation](https://exokern.github.io/robot-skill-spec/) · [View the schema](schemas/robot_skill.schema.json) · [Browse examples](examples/) · [See the roadmap](ROADMAP.md)
 
@@ -19,7 +20,7 @@ Robot software is usually documented for installation, not for comparison. Befor
 | **Task** | `task`, `what_it_does`, `inputs`, `outputs` | What work is this package meant to perform? |
 | **Conditions** | `compatibility`, `required_hardware`, `simulation_support` | Which robot, sensor, runtime, and workcell assumptions does it need? |
 | **Action** | `ros_interfaces`, `artifacts`, `quickstart` | What does it expose, consume, and produce? |
-| **Check** | `verification`, `hardware_tested`, `evidence` | What has actually been validated, simulated, or tested? |
+| **Check** | `metadata_review`, `simulation_support`, `hardware_tested` | Which metadata, simulation, and hardware claims have evidence? |
 | **Stop** | `safety`, `known_limitations`, `out_of_scope_use` | Where should a reviewer stop and investigate before use? |
 
 The manifest does not turn those answers into guarantees. It makes the claims and unknowns visible enough to review.
@@ -28,7 +29,7 @@ The manifest does not turn those answers into guarantees. It makes the claims an
 
 The repository includes both upstream-reference manifests and clearly marked illustrative templates.
 
-| Example | Source | Package | Robot or sensor | Verification |
+| Example | Source | Package | Robot or sensor | Metadata review |
 | --- | --- | --- | --- | --- |
 | [Universal Robots ROS 2 driver](examples/universal-robots-ros2-driver/robot_skill.yaml) | Upstream repository | `config_pack` | UR5e | `manifest_validated` |
 | [RealSense ROS 2 camera](examples/realsense-ros2-camera/robot_skill.yaml) | Upstream repository | `config_pack` | D435 / D455 | `manifest_validated` |
@@ -61,17 +62,18 @@ Valid robot_skill.yaml
 Package type: config_pack
 Task categories: config, teleoperation
 Robot models: universal_robots / ur5e
-Hardware tested: not_tested
+Simulation evidence: source_reported
+Hardware evidence: not_tested
 Risk: high
-Verification: manifest_validated
+Metadata review: manifest_validated
 ```
 
 ## Minimal Manifest
 
-The schema accepts a minimum manifest for indexing. Higher verification levels need additional evidence and a fuller skill card.
+The schema accepts a minimum manifest for indexing. Evidence claims and contact-rich tasks require additional fields.
 
 ```yaml
-schema_version: "0.1"
+schema_version: "0.2"
 id: "org.example.ur5e.safe-move"
 name: "UR5e Safe Move Template"
 summary: "Metadata template for a bounded UR5e joint-space motion review."
@@ -94,25 +96,26 @@ compatibility:
   sensors: []
   runtimes: ["ros2"]
 
-verification:
+metadata_review:
   level: "unverified"
   notes: "Metadata template only. No functional or hardware evidence is included."
 ```
 
 See [Manifest Anatomy](docs/manifest-anatomy.md) for the full field flow and [Submission Guidelines](docs/submission-guidelines.md) for review expectations.
 
-## Verification Is A Claim Boundary
+## Evidence Uses Independent Axes
 
-The verification ladder separates structure from proof:
+The draft deliberately does not collapse unlike claims into one maturity score:
 
-```text
-unverified → ai_indexed → manifest_validated → owner_confirmed
-                                              ↘ sim_tested → lab_tested → field_tested
-```
+| Axis | Values | What it means |
+| --- | --- | --- |
+| Metadata review | `unverified`, `ai_indexed`, `manifest_validated`, `owner_confirmed` | Who or what reviewed the manifest description |
+| Simulation evidence | `not_tested`, `source_reported`, `reproduced` | Whether a simulation path is merely documented or independently reproduced |
+| Hardware evidence | `not_tested`, `owner_reported`, `lab_tested`, `field_tested` | What real-hardware evidence is linked |
 
-`manifest_validated` only means that metadata matches the schema. `sim_tested`, `lab_tested`, and `field_tested` require durable evidence links. None of these levels is a safety certification or a compatibility guarantee for a new workcell.
+`manifest_validated` only means that metadata matches the schema. It is not a simulation or hardware result. Every positive evidence claim needs a durable link, and none is a safety certification or a compatibility guarantee for a new workcell.
 
-Read [Verification Levels](docs/verification-levels.md), [Compatibility](docs/compatibility.md), and [Safety Labels](docs/safety-labels.md) before raising a claim.
+Read [Evidence Axes](docs/verification-levels.md), [Compatibility](docs/compatibility.md), and [Safety Labels](docs/safety-labels.md) before raising a claim.
 
 ## What This Project Is
 
@@ -120,7 +123,7 @@ Read [Verification Levels](docs/verification-levels.md), [Compatibility](docs/co
 - A shared vocabulary for task, compatibility, interfaces, evidence, and limits
 - A reference validator CLI
 - Reference manifests and conservative templates
-- A public starting point for interoperable robot-skill metadata
+- A public draft for interoperable robot-skill metadata
 
 ## What This Project Is Not
 
@@ -150,7 +153,7 @@ Please do not submit broad compatibility or test claims without a durable public
 
 ## Project Status
 
-The schema is pre-1.0 and will evolve from real manifests. See [ROADMAP.md](ROADMAP.md) for the first release gates and [CHANGELOG.md](CHANGELOG.md) for semantic changes.
+The schema is a pre-release public draft and will evolve from real manifests. Version `0.2` is not a claim of ecosystem adoption or runtime interoperability. See [ROADMAP.md](ROADMAP.md) for the first release gates and [CHANGELOG.md](CHANGELOG.md) for semantic changes.
 
 ## License
 

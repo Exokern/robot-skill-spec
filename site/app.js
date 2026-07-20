@@ -4,7 +4,7 @@ const elements = {
   exampleStat: document.querySelector("#example-stat"),
   list: document.querySelector("#example-list"),
   kind: document.querySelector("#card-kind"),
-  verification: document.querySelector("#card-verification"),
+  metadataReview: document.querySelector("#card-metadata-review"),
   name: document.querySelector("#card-name"),
   summary: document.querySelector("#card-summary"),
   action: document.querySelector("#card-action"),
@@ -12,6 +12,7 @@ const elements = {
   target: document.querySelector("#card-target"),
   runtime: document.querySelector("#card-runtime"),
   hardware: document.querySelector("#card-hardware"),
+  simulation: document.querySelector("#card-simulation"),
   risk: document.querySelector("#card-risk"),
   evidence: document.querySelector("#card-evidence"),
   limitations: document.querySelector("#card-limitations"),
@@ -25,6 +26,22 @@ const elements = {
 
 let examples = [];
 let selectedIndex = 0;
+
+function resolvedTheme(preference) {
+  return preference === "system"
+    ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : preference;
+}
+
+function applyTheme(preference) {
+  const theme = resolvedTheme(preference);
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.themePreference = preference;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#171713" : "#f7f7f4");
+  document.querySelectorAll("[data-theme-option]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeOption === preference));
+  });
+}
 
 function words(value) {
   return String(value ?? "not declared").replaceAll("_", " ");
@@ -57,7 +74,7 @@ function renderCard(index) {
   });
 
   elements.kind.textContent = words(example.kind);
-  elements.verification.textContent = words(example.verification_level);
+  elements.metadataReview.textContent = words(example.metadata_review_level);
   elements.name.textContent = example.name;
   elements.summary.textContent = example.summary;
   elements.action.textContent = example.what_it_does;
@@ -65,6 +82,7 @@ function renderCard(index) {
   elements.target.textContent = targetLabel(example);
   elements.runtime.textContent = example.runtimes.map(words).join(", ") || "not declared";
   elements.hardware.textContent = words(example.hardware_status);
+  elements.simulation.textContent = words(example.simulation_status);
   elements.risk.textContent = words(example.risk_grade);
   elements.evidence.textContent = `${example.evidence_count} linked ${example.evidence_count === 1 ? "item" : "items"}`;
   replaceList(elements.limitations, example.limitations);
@@ -139,4 +157,15 @@ async function start() {
 }
 
 elements.copy.addEventListener("click", copyCommand);
+document.querySelectorAll("[data-theme-option]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const preference = button.dataset.themeOption;
+    localStorage.setItem("exokern-theme", preference);
+    applyTheme(preference);
+  });
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if ((localStorage.getItem("exokern-theme") || "system") === "system") applyTheme("system");
+});
+applyTheme(localStorage.getItem("exokern-theme") || "system");
 start();

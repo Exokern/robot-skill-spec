@@ -10,7 +10,7 @@ This repository is for the open metadata format, examples, taxonomy, docs, and r
 - Improve the schema when a field is too vague or missing
 - Add taxonomy entries for robots, grippers, sensors, runtimes, and tasks
 - Clarify compatibility rules
-- Clarify verification levels and safety labels
+- Clarify evidence axes and safety labels
 - Improve validator output and error messages
 
 ## Proposing Schema Changes
@@ -35,10 +35,10 @@ Examples should live under `examples/<short-name>/robot_skill.yaml`.
 
 Choose one example boundary and state it explicitly:
 
-- **Upstream reference:** link the canonical public repository, pin the source commit used for review, and keep EXOKERN verification separate from upstream project claims.
+- **Upstream reference:** link the canonical public repository, pin the source commit used for review, and keep metadata review, upstream simulation claims, and EXOKERN hardware evidence separate.
 - **Illustrative template:** link back to its directory in this repository and do not imply that code, artifacts, simulation results, or hardware tests exist.
 
-Never use placeholder URLs for verification evidence. A missing evidence link should lower the verification level instead.
+Never use placeholder URLs for evidence. A missing link should lower the corresponding metadata, simulation, or hardware status instead.
 
 Before opening a pull request:
 

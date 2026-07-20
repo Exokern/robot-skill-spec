@@ -14,12 +14,12 @@
     "package",
     "task",
     "compatibility",
-    "verification"
+    "metadata_review"
   ],
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.1"
+      "const": "0.2"
     },
     "id": {
       "type": "string",
@@ -166,10 +166,14 @@
     "simulation_support": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["supported", "notes"],
+      "required": ["supported", "status", "notes"],
       "properties": {
         "supported": {
           "type": "boolean"
+        },
+        "status": {
+          "enum": ["not_tested", "source_reported", "reproduced"],
+          "description": "Independent simulation-evidence status. Source-reported evidence is not an EXOKERN reproduction."
         },
         "environments": {
           "type": "array",
@@ -298,13 +302,13 @@
         }
       }
     },
-    "verification": {
+    "metadata_review": {
       "type": "object",
       "additionalProperties": false,
       "required": ["level", "notes"],
       "properties": {
         "level": {
-          "$ref": "#/$defs/verification_level"
+          "$ref": "#/$defs/metadata_review_level"
         },
         "notes": {
           "type": "string",
@@ -404,15 +408,12 @@
         "unknown"
       ]
     },
-    "verification_level": {
+    "metadata_review_level": {
       "enum": [
         "unverified",
         "ai_indexed",
         "manifest_validated",
-        "owner_confirmed",
-        "sim_tested",
-        "lab_tested",
-        "field_tested"
+        "owner_confirmed"
       ]
     },
     "risk_grade": {
@@ -542,8 +543,35 @@
           "type": "boolean",
           "default": true
         },
+        "frame": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected or relevant ROS frame when the interface is frame-dependent."
+        },
+        "qos": {
+          "$ref": "#/$defs/ros_qos"
+        },
         "notes": {
           "type": "string"
+        }
+      }
+    },
+    "ros_qos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reliability": {
+          "enum": ["system_default", "reliable", "best_effort", "unknown"]
+        },
+        "durability": {
+          "enum": ["system_default", "volatile", "transient_local", "unknown"]
+        },
+        "history": {
+          "enum": ["system_default", "keep_last", "keep_all", "unknown"]
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -595,21 +623,21 @@
     {
       "if": {
         "properties": {
-          "verification": {
+          "metadata_review": {
             "type": "object",
             "properties": {
               "level": {
-                "enum": ["sim_tested", "lab_tested", "field_tested"]
+                "const": "owner_confirmed"
               }
             },
             "required": ["level"]
           }
         },
-        "required": ["verification"]
+        "required": ["metadata_review"]
       },
       "then": {
         "properties": {
-          "verification": {
+          "metadata_review": {
             "type": "object",
             "required": ["evidence"],
             "properties": {
@@ -625,11 +653,100 @@
     {
       "if": {
         "properties": {
+          "simulation_support": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": ["source_reported", "reproduced"]
+              }
+            },
+            "required": ["status"]
+          }
+        },
+        "required": ["simulation_support"]
+      },
+      "then": {
+        "properties": {
+          "simulation_support": {
+            "type": "object",
+            "required": ["evidence"],
+            "properties": {
+              "supported": {
+                "const": true
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "simulation_support": {
+            "type": "object",
+            "properties": {
+              "supported": {
+                "const": true
+              }
+            },
+            "required": ["supported"]
+          }
+        },
+        "required": ["simulation_support"]
+      },
+      "then": {
+        "properties": {
+          "simulation_support": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": ["source_reported", "reproduced"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "simulation_support": {
+            "type": "object",
+            "properties": {
+              "supported": {
+                "const": false
+              }
+            },
+            "required": ["supported"]
+          }
+        },
+        "required": ["simulation_support"]
+      },
+      "then": {
+        "properties": {
+          "simulation_support": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "not_tested"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
           "hardware_tested": {
             "type": "object",
             "properties": {
               "status": {
-                "enum": ["lab_tested", "field_tested"]
+                "enum": ["owner_reported", "lab_tested", "field_tested"]
               }
             },
             "required": ["status"]
@@ -648,6 +765,52 @@
                 "minItems": 1
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "contact_rich": {
+                "const": true
+              }
+            },
+            "required": ["contact_rich"]
+          }
+        },
+        "required": ["task"]
+      },
+      "then": {
+        "required": ["safety", "known_limitations", "out_of_scope_use", "quickstart"],
+        "properties": {
+          "safety": {
+            "type": "object",
+            "properties": {
+              "risk_grade": {
+                "const": "contact_rich"
+              },
+              "requires_operator_confirmation": {
+                "const": true
+              },
+              "dry_run_required": {
+                "const": true
+              }
+            }
+          },
+          "known_limitations": {
+            "type": "array",
+            "minItems": 1
+          },
+          "out_of_scope_use": {
+            "type": "array",
+            "minItems": 1
+          },
+          "quickstart": {
+            "type": "object"
           }
         }
       }

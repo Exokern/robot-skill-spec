@@ -48,9 +48,13 @@ const examples = readdirSync(exampleRoot, { withFileTypes: true })
       sensors: manifest.compatibility?.sensors ?? [],
       runtimes: manifest.compatibility?.runtimes ?? [],
       simulation_supported: manifest.simulation_support?.supported ?? false,
+      simulation_status: manifest.simulation_support?.status ?? "not declared",
       hardware_status: manifest.hardware_tested?.status ?? "not declared",
-      verification_level: manifest.verification?.level,
-      evidence_count: manifest.verification?.evidence?.length ?? 0,
+      metadata_review_level: manifest.metadata_review?.level,
+      evidence_count:
+        (manifest.metadata_review?.evidence?.length ?? 0) +
+        (manifest.simulation_support?.evidence?.length ?? 0) +
+        (manifest.hardware_tested?.evidence?.length ?? 0),
       risk_grade: manifest.safety?.risk_grade ?? "not declared",
       quickstart_mode: manifest.quickstart?.mode ?? "not declared",
       source_url: manifest.source?.url,
@@ -69,7 +73,7 @@ mkdirSync(join(output, "data"), { recursive: true });
 writeFileSync(
   join(output, "data/examples.json"),
   `${JSON.stringify({
-    schema_version: "0.1",
+    schema_version: schema.properties?.schema_version?.const ?? "unknown",
     schema_field_count: Object.keys(schema.properties ?? {}).length,
     examples,
   }, null, 2)}\n`,
