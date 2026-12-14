@@ -1,222 +1,187 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f7f4">
-    <meta name="description" content="One manifest for what a robot skill does, needs, exposes, and has actually proven.">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="EXOKERN Robot Skill Spec">
-    <meta property="og:description" content="Review robot-skill task, compatibility, interfaces, evidence, and limits in one manifest.">
-    <meta property="og:url" content="https://exokern.github.io/robot-skill-spec/">
-    <meta property="og:image" content="https://exokern.github.io/robot-skill-spec/social-preview.png">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#ffffff">
+    <title>Robot Skill Spec · EXOKERN</title>
+    <noscript><style>#manifest-explorer, #quickstart, .themes, .menu-toggle { display: none !important; }</style></noscript>
+    <meta name="description" content="Compare robot skill requirements, simulation evidence and hardware tests in a YAML manifest. Explore the examples and validate your own.">
     <link rel="canonical" href="https://exokern.github.io/robot-skill-spec/">
-    <link rel="icon" href="favicon.ico" sizes="any">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Robot Skill Spec · EXOKERN">
+    <meta property="og:description" content="Compare robot skill requirements, simulation evidence and hardware tests in a YAML manifest. Explore the examples and validate your own.">
+    <meta property="og:url" content="https://exokern.github.io/robot-skill-spec/">
+    <meta property="og:image" content="https://exokern.github.io/robot-skill-spec/social-preview.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Robot Skill Spec by EXOKERN">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.png" type="image/png">
-    <link rel="icon" href="favicon-light.png" type="image/png" media="(prefers-color-scheme: light)">
-    <link rel="icon" href="favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="exokern-wordmark.png" as="image">
+    <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <script>
       (() => {
-        let stored = "system";
+        let choice = "system";
         try {
-          const choice = window.localStorage.getItem("exokern-theme");
-          if (choice === "dark" || choice === "light") stored = choice;
+          const saved = localStorage.getItem("exokern-theme");
+          if (saved === "dark" || saved === "light") choice = saved;
         } catch {
-          // A blocked storage area should not prevent the directory from loading.
+          // Private browsing can block storage.
         }
-        const dark = stored === "dark" || (stored === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.documentElement.dataset.themePreference = stored;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#171713" : "#f7f7f4");
+        document.documentElement.dataset.themePreference = choice;
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#171717" : "#ffffff";
       })();
     </script>
-    <link rel="stylesheet" href="styles.css">
-    <title>EXOKERN Robot Skill Spec</title>
+    <link rel="stylesheet" href="styles.css?v=2">
   </head>
   <body>
-    <a class="skip-link" href="#manifest-explorer">Skip to manifest explorer</a>
-
-    <div class="site-nav-wrap">
-      <header class="site-header">
-        <a class="brand" href="https://exokern.com" aria-label="EXOKERN home"><img src="exokern-wordmark.png" alt="EXOKERN" width="154" height="20"></a>
-        <a class="project-name" href="./">Robot Skill Spec</a>
-        <nav aria-label="Project links">
-          <a href="schema/robot_skill.schema.json">Schema</a>
-          <a href="https://github.com/Exokern/robot-skill-spec">GitHub <span aria-hidden="true">↗</span></a>
-        </nav>
-      </header>
-    </div>
-
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <p class="overline"><span class="status-dot" aria-hidden="true"></span> Public draft · Schema 0.2</p>
-        <div class="hero-grid">
-          <div>
-            <h1 id="page-title">Know what a robot skill needs before you try to run it.</h1>
-            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository. Use it to review the software before integration.</p>
-            <div class="hero-actions">
-              <a class="primary-link" href="#manifest-explorer">Explore manifests</a>
-              <a href="https://github.com/Exokern/robot-skill-spec">View on GitHub <span aria-hidden="true">↗</span></a>
-            </div>
+    <a class="skip" href="#manifest-explorer">Skip to examples</a>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="external" viewBox="0 0 16 16">
+        <path d="M4.5 11.5L11.5 4.5M11.5 10V4.5H6" stroke-width="1.25"/>
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 16 16">
+        <path d="M2.5 8H13M9 12L13 8L9 4" stroke-width="1.5" stroke-linecap="square"/>
+      </symbol>
+    </svg>
+    <header class="wrap topbar">
+      <a href="https://exokern.com/" class="brand"><img src="exokern.svg" alt="EXOKERN" width="123" height="20"></a>
+      <nav id="projects" aria-label="EXOKERN projects">
+        <a href="https://exokern.github.io/awesome-ros2-robot-drivers/">ROS 2 Drivers</a>
+        <a href="https://exokern.github.io/robot-skill-spec/" aria-current="page">Robot Skill Spec</a>
+      </nav>
+      <a class="button" href="https://github.com/Exokern/robot-skill-spec">GitHub <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="projects" aria-label="Projects">
+        <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+          <path d="M3 6H17M3 10H17M3 14H17" stroke-width="1.5" stroke-linecap="square"/>
+          <path d="M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div class="intro">
+          <h1>Robot Skill Spec</h1>
+          <p>What does a skill need? What has been tested?</p>
+        </div>
+        <div class="illustration" aria-hidden="true"><svg width="440" height="440" viewBox="0 0 440 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g>
+          <path d="M90 290L220 214.9L350 290L220 365.1L90 290Z" fill="var(--bg)" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 271.2L252.5 346.3" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 308.8L252.5 233.7" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 252.5L285 327.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 327.5L285 252.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 233.7L317.5 308.8" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 346.3L317.5 271.2" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path d="M90 220L220 144.9L350 220L220 295.1L90 220Z" fill="var(--bg)" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 201.2L252.5 276.3" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 238.8L252.5 163.7" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 182.5L285 257.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 257.5L285 182.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 163.7L317.5 238.8" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 276.3L317.5 201.2" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path d="M90 150L220 74.9L350 150L220 225.1L90 150Z" fill="var(--bg)" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 131.2L252.5 206.3" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M122.5 168.8L252.5 93.7" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 112.5L285 187.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M155 187.5L285 112.5" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 93.7L317.5 168.8" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path opacity="0.45" d="M187.5 206.3L317.5 131.2" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
+          <path d="M187.5 168.8V131.2L252.5 168.8V131.2" stroke-width="2" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--signal)"/>
+          <path d="M256.5 127.2H248.5V135.2H256.5V127.2Z" fill="var(--signal)"/>
+          </g>
+          </svg></div>
+      </div>
+      <noscript><p>Enable JavaScript for examples or <a href="https://github.com/Exokern/robot-skill-spec/tree/main/examples">browse on GitHub</a>.</p></noscript>
+      <section id="manifest-explorer" aria-label="Example manifests">
+        <div class="selector">
+          <div class="list-head">
+            <h2>Examples</h2>
+            <a href="schema/robot_skill.schema.json">Schema <span id="schema-stat">0.2</span> (draft) <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
           </div>
-          <dl class="stats" aria-label="Specification summary">
-            <div><dt id="schema-stat">0.2</dt><dd>public draft schema</dd></div>
-            <div><dt id="field-stat">—</dt><dd>top-level fields</dd></div>
-            <div><dt id="example-stat">—</dt><dd>review examples</dd></div>
-            <div><dt>Apache-2.0</dt><dd>open license</dd></div>
+          <div id="example-list" role="listbox" aria-label="Example manifests" aria-busy="true"></div>
+          <label class="select mobile-examples">
+            <select id="example-select" aria-label="Select an example" disabled></select>
+          </label>
+        </div>
+        <div id="example-status" role="status">Loading examples…</div>
+        <article id="skill-card" aria-labelledby="card-name" hidden>
+          <div class="intro-card">
+            <p id="card-kind"></p>
+            <h2 id="card-name" aria-live="polite"></h2>
+            <p id="card-summary"></p>
+          </div>
+          <dl class="checks">
+            <div><dt>Metadata</dt><dd id="card-metadata-review"></dd></div>
+            <div><dt>Simulation</dt><dd id="card-simulation"></dd></div>
+            <div><dt>Hardware</dt><dd id="card-hardware"></dd></div>
           </dl>
-        </div>
-      </section>
-
-      <section class="review-flow" aria-labelledby="flow-title">
-        <div class="section-intro">
-          <p class="overline">Technical review</p>
-          <h2 id="flow-title">Five questions before integration.</h2>
-        </div>
-        <ol class="flow-grid">
-          <li><span>01</span><strong>Task</strong><p>What work is the package meant to perform?</p><code>task · inputs · outputs</code></li>
-          <li><span>02</span><strong>Conditions</strong><p>Which robot, sensor, runtime, and hardware assumptions apply?</p><code>compatibility</code></li>
-          <li><span>03</span><strong>Action</strong><p>What does it expose, consume, and produce?</p><code>interfaces · artifacts</code></li>
-          <li><span>04</span><strong>Check</strong><p>Which metadata, simulation, and hardware claims have evidence?</p><code>three independent axes</code></li>
-          <li><span>05</span><strong>Stop</strong><p>Where should a reviewer pause before use?</p><code>safety · limitations</code></li>
-        </ol>
-      </section>
-
-      <section class="explorer" id="manifest-explorer" aria-labelledby="explorer-title">
-        <div class="explorer-heading">
-          <div>
-            <p class="overline">Manifest explorer</p>
-            <h2 id="explorer-title">Check the evidence for each example.</h2>
-          </div>
-          <p>Compare claims against the linked source revisions. Templates illustrate the format. EXOKERN has not tested these examples on physical hardware.</p>
-        </div>
-
-        <div class="explorer-grid">
-          <div class="example-list" id="example-list" role="listbox" aria-label="Example manifests" aria-busy="true"></div>
-
-          <article class="skill-card" id="skill-card" aria-live="polite">
-            <div class="card-topline">
-              <span class="kind-badge" id="card-kind">Loading</span>
-              <span class="verification-badge" id="card-metadata-review">—</span>
-            </div>
-            <h3 id="card-name">Loading manifest…</h3>
-            <p class="card-summary" id="card-summary"></p>
-
-            <div class="card-section">
-              <span class="card-label">What it does</span>
-              <p id="card-action"></p>
-            </div>
-
-            <dl class="card-facts">
-              <div><dt>Package</dt><dd id="card-package">—</dd></div>
-              <div><dt>Target</dt><dd id="card-target">—</dd></div>
-              <div><dt>Runtime</dt><dd id="card-runtime">—</dd></div>
-              <div><dt>Simulation</dt><dd id="card-simulation">—</dd></div>
-              <div><dt>Hardware</dt><dd id="card-hardware">—</dd></div>
-              <div><dt>Risk</dt><dd id="card-risk">—</dd></div>
-              <div><dt>Evidence</dt><dd id="card-evidence">—</dd></div>
-            </dl>
-
-            <div class="boundary-grid">
-              <div>
-                <span class="card-label">Known limitations</span>
+          <div class="folds">
+            <details id="requirements">
+              <summary>Requirements and limits <span class="plus" aria-hidden="true"></span></summary>
+              <div class="body">
+                <p id="card-action"></p>
+                <dl class="facts">
+                  <div><dt>Package</dt><dd id="card-package"></dd></div>
+                  <div><dt>Hardware</dt><dd id="card-target"></dd></div>
+                  <div><dt>Runtime</dt><dd id="card-runtime"></dd></div>
+                  <div><dt>Risk label</dt><dd id="card-risk"></dd></div>
+                </dl>
+                <h3>Known limits</h3>
                 <ul id="card-limitations"></ul>
-              </div>
-              <div>
-                <span class="card-label">Out of scope</span>
+                <h3>Out of scope</h3>
                 <ul id="card-out-of-scope"></ul>
               </div>
-            </div>
-
-            <div class="card-links">
-              <a id="card-source" href="#">Open source <span aria-hidden="true">↗</span></a>
-              <a id="card-driver" hidden>Find driver <span aria-hidden="true">↗</span></a>
-              <a id="card-yaml" href="#">View YAML <span aria-hidden="true">↗</span></a>
-            </div>
-
-            <details class="raw-manifest">
-              <summary>Inspect raw manifest</summary>
-              <pre><code id="card-raw"></code></pre>
             </details>
-          </article>
-        </div>
-      </section>
-
-      <section class="verification" aria-labelledby="verification-title">
-        <div class="section-intro">
-          <p class="overline">Evidence</p>
-          <h2 id="verification-title">What has been verified?</h2>
-        </div>
-        <div class="verification-body">
-          <div class="evidence-axes" aria-label="Independent evidence axes">
-            <div><span>Metadata review</span><strong>unverified → owner confirmed</strong><small>Who reviewed the description</small></div>
-            <div><span>Simulation evidence</span><strong>not tested → reproduced</strong><small>What a source documents or a reviewer reproduced</small></div>
-            <div><span>Hardware evidence</span><strong>not tested → field tested</strong><small>What ran on real hardware</small></div>
+            <details id="sources">
+              <summary><span id="source-count">Sources</span><span class="plus" aria-hidden="true"></span></summary>
+              <div class="body">
+                <ul id="card-evidence"></ul>
+                <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/verification-levels.md">How to read the evidence <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+              </div>
+            </details>
+            <details id="manifest">
+              <summary>View YAML <span class="plus" aria-hidden="true"></span></summary>
+              <div class="body"><pre tabindex="0" aria-label="YAML manifest"><code id="card-raw"></code></pre></div>
+            </details>
           </div>
-          <p>Metadata validation does not upgrade a simulation or hardware claim. Positive evidence statuses require durable links, and every new workcell still needs local compatibility and safety review.</p>
-          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/verification-levels.md">Read evidence semantics <span aria-hidden="true">↗</span></a>
-        </div>
+          <div class="links actions">
+            <a id="card-yaml" class="button" download="robot_skill.yaml">Download YAML <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a id="card-source" hidden><span></span> <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+            <a id="card-driver" hidden>Find driver <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+          </div>
+        </article>
       </section>
-
-      <section class="quickstart" aria-labelledby="quickstart-title">
-        <div>
-          <p class="overline">Reference validator</p>
-          <h2 id="quickstart-title">Validate structure locally.</h2>
-          <p>The CLI checks schema conformance and prints a review summary. It does not install or execute robot software.</p>
-        </div>
-        <div class="terminal" aria-label="Validator quick start">
-          <div class="terminal-top"><span>Terminal</span><button id="copy-command" type="button">Copy</button></div>
-          <pre><code id="quickstart-command">git clone https://github.com/Exokern/robot-skill-spec.git
-cd robot-skill-spec
-npm ci
-npm test
-npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml</code></pre>
-        </div>
-      </section>
-
-      <section class="boundary" aria-labelledby="boundary-title">
-        <div>
-          <p class="overline">Scope boundary</p>
-          <h2 id="boundary-title">Metadata for technical review.</h2>
-        </div>
-        <div class="boundary-copy">
-          <p>The spec makes compatibility assumptions and evidence gaps visible. It does not execute code, guarantee hardware compatibility, certify safety, or replace a local workcell review.</p>
-          <div class="text-links">
-            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md">Manifest anatomy <span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/ROADMAP.md">Roadmap <span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/Exokern/robot-skill-spec/blob/main/CONTRIBUTING.md">Contribute <span aria-hidden="true">↗</span></a>
+      <details id="quickstart">
+        <summary>Validate locally <span class="plus" aria-hidden="true"></span></summary>
+        <div class="body">
+          <p>Run the validator with Node.js 20 or newer. It checks the manifest without running robot software.</p>
+          <div class="terminal">
+            <button id="copy-command" type="button" aria-live="polite">Copy</button>
+            <pre tabindex="0" aria-label="Validator commands"><code id="quickstart-command"></code></pre>
           </div>
         </div>
-      </section>
+      </details>
     </main>
-
     <footer>
-      <div class="footer-brand">
-        <img src="exokern-wordmark.png" alt="EXOKERN" width="154" height="20">
-        <p>Public technical work for inspectable robot-skill metadata.</p>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/Exokern/robot-skill-spec">Spec repository</a>
-        <a href="https://exokern.github.io/awesome-ros2-robot-drivers/">ROS 2 driver index</a>
-        <a href="https://skills.exokern.com/">Technical work</a>
-        <a href="https://exokern.com">exokern.com</a>
-      </div>
-      <div class="footer-meta">
-        <p>Public draft · Apache-2.0</p>
-        <div class="theme-control" role="group" aria-label="Color theme">
+      <div class="wrap foot">
+        <a href="https://github.com/Exokern" class="brand"><img src="exokern.svg" alt="EXOKERN on GitHub" width="123" height="20"></a>
+        <div class="links">
+          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md">Format guide <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/CONTRIBUTING.md">Contribute <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/LICENSE">Apache 2.0 <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+        <div class="themes" role="group" aria-label="Color theme">
           <button type="button" data-theme-option="system">System</button>
           <button type="button" data-theme-option="light">Light</button>
           <button type="button" data-theme-option="dark">Dark</button>
         </div>
       </div>
     </footer>
-
-    <noscript>The manifest explorer requires JavaScript. All examples remain available in the <a href="https://github.com/Exokern/robot-skill-spec/tree/main/examples">GitHub repository</a>.</noscript>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=2"></script>
   </body>
 </html>
