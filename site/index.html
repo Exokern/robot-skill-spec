@@ -22,7 +22,13 @@
     <link rel="preload" href="exokern-wordmark.png" as="image">
     <script>
       (() => {
-        const stored = localStorage.getItem("exokern-theme") || "system";
+        let stored = "system";
+        try {
+          const choice = window.localStorage.getItem("exokern-theme");
+          if (choice === "dark" || choice === "light") stored = choice;
+        } catch {
+          // A blocked storage area should not prevent the directory from loading.
+        }
         const dark = stored === "dark" || (stored === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document.documentElement.dataset.themePreference = stored;
@@ -52,7 +58,7 @@
         <div class="hero-grid">
           <div>
             <h1 id="page-title">Know what a robot skill needs before you try to run it.</h1>
-            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository. It is review metadata, not a runtime or safety certification.</p>
+            <p class="hero-copy">A single <code>robot_skill.yaml</code> describes the task, compatibility conditions, interfaces, evidence, and operating limits that otherwise stay scattered across a repository. Use it to review the software before integration.</p>
             <div class="hero-actions">
               <a class="primary-link" href="#manifest-explorer">Explore manifests</a>
               <a href="https://github.com/Exokern/robot-skill-spec">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -69,7 +75,7 @@
 
       <section class="review-flow" aria-labelledby="flow-title">
         <div class="section-intro">
-          <p class="overline">A review path, not a runtime</p>
+          <p class="overline">Technical review</p>
           <h2 id="flow-title">Five questions before integration.</h2>
         </div>
         <ol class="flow-grid">
@@ -85,9 +91,9 @@
         <div class="explorer-heading">
           <div>
             <p class="overline">Manifest explorer</p>
-            <h2 id="explorer-title">Read the claim boundary, not just the package name.</h2>
+            <h2 id="explorer-title">Check the evidence for each example.</h2>
           </div>
-          <p>Upstream references describe public source documentation. Templates demonstrate structure. Neither implies EXOKERN hardware testing.</p>
+          <p>Compare claims against the linked source revisions. Templates illustrate the format. EXOKERN has not tested these examples on physical hardware.</p>
         </div>
 
         <div class="explorer-grid">
@@ -129,6 +135,7 @@
 
             <div class="card-links">
               <a id="card-source" href="#">Open source <span aria-hidden="true">↗</span></a>
+              <a id="card-driver" hidden>Find driver <span aria-hidden="true">↗</span></a>
               <a id="card-yaml" href="#">View YAML <span aria-hidden="true">↗</span></a>
             </div>
 
@@ -142,13 +149,13 @@
 
       <section class="verification" aria-labelledby="verification-title">
         <div class="section-intro">
-          <p class="overline">Evidence before adjectives</p>
-          <h2 id="verification-title">Three axes. No invented maturity score.</h2>
+          <p class="overline">Evidence</p>
+          <h2 id="verification-title">What has been verified?</h2>
         </div>
         <div class="verification-body">
           <div class="evidence-axes" aria-label="Independent evidence axes">
             <div><span>Metadata review</span><strong>unverified → owner confirmed</strong><small>Who reviewed the description</small></div>
-            <div><span>Simulation evidence</span><strong>not tested → reproduced</strong><small>What ran in simulation</small></div>
+            <div><span>Simulation evidence</span><strong>not tested → reproduced</strong><small>What a source documents or a reviewer reproduced</small></div>
             <div><span>Hardware evidence</span><strong>not tested → field tested</strong><small>What ran on real hardware</small></div>
           </div>
           <p>Metadata validation does not upgrade a simulation or hardware claim. Positive evidence statuses require durable links, and every new workcell still needs local compatibility and safety review.</p>
@@ -196,7 +203,7 @@ npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml</code
       <div class="footer-links">
         <a href="https://github.com/Exokern/robot-skill-spec">Spec repository</a>
         <a href="https://exokern.github.io/awesome-ros2-robot-drivers/">ROS 2 driver index</a>
-        <a href="https://skills.exokern.com">Skill registry</a>
+        <a href="https://skills.exokern.com/">Technical work</a>
         <a href="https://exokern.com">exokern.com</a>
       </div>
       <div class="footer-meta">

@@ -33,10 +33,14 @@ The repository includes both upstream-reference manifests and clearly marked ill
 | --- | --- | --- | --- | --- |
 | [Universal Robots ROS 2 driver](examples/universal-robots-ros2-driver/robot_skill.yaml) | Upstream repository | `config_pack` | UR5e | `manifest_validated` |
 | [RealSense ROS 2 camera](examples/realsense-ros2-camera/robot_skill.yaml) | Upstream repository | `config_pack` | D435 / D455 | `manifest_validated` |
+| [MoveIt 2 pick and place](examples/franka-panda-example/robot_skill.yaml) | Upstream repository | `tutorial` | Panda mock hardware | `manifest_validated` |
+| [Isaac Lab lift task](examples/isaac-lab-franka-lift/robot_skill.yaml) | Upstream repository | `skill_pack` | Simulated Panda | `manifest_validated` |
 | [UR10e gear insertion](examples/ur10e-gear-insertion-template/robot_skill.yaml) | Illustrative template | `template` | UR10e | `manifest_validated` |
 | [Laundry folding policy](examples/laundry-folding-research-policy/robot_skill.yaml) | Illustrative template | `template` | Custom research platform | `ai_indexed` |
 
 Reference manifests describe public upstream software from its documentation; they are not endorsements or EXOKERN hardware tests. Illustrative templates demonstrate schema structure and do not point to runnable packages.
+
+Try comparing the two Panda examples. The [MoveIt tutorial](https://exokern.github.io/robot-skill-spec/?example=franka-panda-example#manifest-explorer) plans a grasp with a known object pose. The [Isaac Lab task](https://exokern.github.io/robot-skill-spec/?example=isaac-lab-franka-lift#manifest-explorer) defines a training environment. Both document simulation paths. Neither example claims a reproduced result or hardware test.
 
 ## Quick Start
 
@@ -55,7 +59,7 @@ Validate one manifest:
 npm run validate -- examples/universal-robots-ros2-driver/robot_skill.yaml
 ```
 
-Expected summary:
+Selected lines from the summary
 
 ```text
 Valid robot_skill.yaml
@@ -113,7 +117,7 @@ The draft deliberately does not collapse unlike claims into one maturity score:
 | Simulation evidence | `not_tested`, `source_reported`, `reproduced` | Whether a simulation path is merely documented or independently reproduced |
 | Hardware evidence | `not_tested`, `owner_reported`, `lab_tested`, `field_tested` | What real-hardware evidence is linked |
 
-`manifest_validated` only means that metadata matches the schema. It is not a simulation or hardware result. Every positive evidence claim needs a durable link, and none is a safety certification or a compatibility guarantee for a new workcell.
+`manifest_validated` only means that metadata matches the schema. It is not a simulation or hardware result. Positive evidence claims require durable HTTPS links. The offline CLI checks their syntax. Reviewers still need to verify the sources and assess the target workcell.
 
 Read [Evidence Axes](docs/verification-levels.md), [Compatibility](docs/compatibility.md), and [Safety Labels](docs/safety-labels.md) before raising a claim.
 
@@ -132,6 +136,10 @@ Read [Evidence Axes](docs/verification-levels.md), [Compatibility](docs/compatib
 - A safety certification
 - A package installer or one-click robot app store
 - The hosted EXOKERN registry
+
+## Schema Address
+
+[Download the current schema](https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json) or load `schemas/robot_skill.schema.json` locally. The draft retains its original `$id` for existing references. Use the download URL when fetching the schema.
 
 ## Repository Layout
 

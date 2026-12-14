@@ -28,7 +28,7 @@ compatibility:
   grippers:
     - vendor: "custom"
       models: ["soft_parallel_jaw"]
-      required: false
+      required: true
   sensors:
     - type: "rgb_camera"
       models: ["overhead_rgb"]

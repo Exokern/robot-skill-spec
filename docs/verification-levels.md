@@ -38,6 +38,8 @@ Every status above `not_tested` requires durable evidence. A field result on one
 
 Evidence may be a log, video, paper, report, dataset, commit, or other durable HTTPS resource. A source commit can prove which code was reviewed; by itself it does not prove that the code ran successfully.
 
+The offline validator checks HTTPS syntax and requires a host. It never opens a link. Reviewers should open each source, confirm that the result applies to the stated revision and setup, and record who reproduced it. Field coverage measures completeness only.
+
 When evidence is ambiguous, choose the weaker status and explain the gap in `notes`.
 
 ## Safety Boundary

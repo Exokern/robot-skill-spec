@@ -5,7 +5,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
+interface Link {
+  url: string;
+}
+
 interface RobotSkillManifest {
+  source?: Link;
   what_it_does?: string;
   package?: {
     type?: string;
@@ -29,12 +34,12 @@ interface RobotSkillManifest {
     supported?: boolean;
     status?: string;
     notes?: string;
-    evidence?: unknown[];
+    evidence?: Link[];
   };
   hardware_tested?: {
     status?: string;
     notes?: string;
-    evidence?: unknown[];
+    evidence?: Link[];
   };
   ros_interfaces?: {
     topics?: unknown[];
@@ -47,7 +52,7 @@ interface RobotSkillManifest {
   };
   metadata_review?: {
     level?: string;
-    evidence?: unknown[];
+    evidence?: Link[];
   };
   known_limitations?: string[];
   out_of_scope_use?: string[];
@@ -132,7 +137,6 @@ function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number;
     ["simulation evidence", simulationStatus === "not_tested" || hasItems(manifest.simulation_support?.evidence)],
     ["hardware_tested", hasText(hardwareStatus) && hasText(manifest.hardware_tested?.notes)],
     ["hardware evidence", hardwareStatus === "not_tested" || hasItems(manifest.hardware_tested?.evidence)],
-    ["ros_interfaces", rosInterfaceCount(manifest) > 0],
     ["safety.assumptions", hasItems(manifest.safety?.assumptions)],
     ["known_limitations", hasItems(manifest.known_limitations)],
     ["out_of_scope_use", hasItems(manifest.out_of_scope_use)],
@@ -141,6 +145,11 @@ function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number;
     ["metadata_review", hasText(manifest.metadata_review?.level)],
     ["metadata review evidence", manifest.metadata_review?.level !== "owner_confirmed" || hasItems(manifest.metadata_review?.evidence)],
   ];
+  if (manifest.ros_interfaces || manifest.compatibility?.runtimes?.some(
+    (runtime) => ["ros2", "isaac_ros", "moveit"].includes(runtime),
+  )) {
+    checks.push(["ros_interfaces", rosInterfaceCount(manifest) > 0]);
+  }
   const passed = checks.filter(([, ok]) => ok).length;
   return {
     percent: Math.round((passed / checks.length) * 100),
@@ -148,13 +157,34 @@ function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number;
   };
 }
 
+// Parse the full authority as well as checking the portable schema pattern.
+// Validation is offline. A parsable URL says nothing about the linked claim.
+function invalidLinkPaths(manifest: RobotSkillManifest): string[] {
+  const invalid: string[] = [];
+  function inspect(link: Link, path: string): void {
+    try {
+      const url = new URL(link.url);
+      if (url.protocol === "https:" && url.hostname && !url.username && !url.password) return;
+    } catch {
+      // Report paths only. Avoid echoing private link contents in CI logs.
+    }
+    invalid.push(path);
+  }
+  if (manifest.source) inspect(manifest.source, "/source/url");
+  for (const axis of ["metadata_review", "simulation_support", "hardware_tested"] as const) {
+    manifest[axis]?.evidence?.forEach((link, index) => inspect(link, `/${axis}/evidence/${index}/url`));
+  }
+  return invalid;
+}
+
 function printSummary(manifest: RobotSkillManifest): void {
+  const simulation = manifest.simulation_support?.supported;
   const completeness = skillCardCompleteness(manifest);
   process.stdout.write(`Package type: ${manifest.package?.type ?? "unknown"}
 Task categories: ${manifest.task?.categories?.join(", ") || "none declared"}
 Robot models: ${robotModels(manifest)}
 Required hardware: ${requiredHardware(manifest)}
-Simulation support: ${manifest.simulation_support?.supported ? "yes" : "no"}
+Simulation support: ${simulation === undefined ? "unknown" : simulation ? "yes" : "no"}
 Simulation evidence: ${manifest.simulation_support?.status ?? "unknown"}
 Hardware evidence: ${manifest.hardware_tested?.status ?? "unknown"}
 ROS interfaces: ${rosInterfaceCount(manifest)}
@@ -162,6 +192,7 @@ Risk: ${manifest.safety?.risk_grade ?? "unknown"}
 Metadata review: ${manifest.metadata_review?.level ?? "unknown"}
 Review-field coverage: ${completeness.percent}%
 Missing review fields: ${completeness.missing.length ? completeness.missing.join(", ") : "none"}
+Scope: metadata and URL syntax only. Review the linked evidence separately.
 `);
 }
 
@@ -184,6 +215,13 @@ Could not read or parse YAML: ${error instanceof Error ? error.message : String(
     process.stderr.write(`Invalid robot_skill.yaml
 ${formatErrors(validateManifest.errors).join("\n")}
 `);
+    return 1;
+  }
+
+  const invalidPaths = invalidLinkPaths(manifest as RobotSkillManifest);
+  if (invalidPaths.length) {
+    process.stderr.write("Invalid robot_skill.yaml\n");
+    for (const path of invalidPaths) process.stderr.write(`- ${path}: expected a valid HTTPS URL\n`);
     return 1;
   }
 

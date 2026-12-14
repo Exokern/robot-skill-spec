@@ -1,0 +1,106 @@
+schema_version: "0.2"
+id: "org.moveit.tutorials.panda-mtc-reference"
+name: "MoveIt 2 — Panda Pick and Place"
+summary: "Review how the MoveIt Task Constructor tutorial plans and executes a pick-and-place task with a simulated Panda and a cylinder."
+what_it_does: "The example creates a cylinder in the planning scene, builds grasp and placement stages, and requests execution of a planned solution. The reviewed demo uses mock hardware."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/moveit/moveit2_tutorials"
+  commit: "2cdf9511d51651a4b37aab7f77a1a2a05b9a1dab"
+
+package:
+  type: "tutorial"
+  license: "BSD-3-Clause"
+  languages: ["c++", "python"]
+  frameworks: ["moveit2", "moveit_task_constructor", "ros2_control"]
+
+task:
+  categories: ["pick_place", "grasping", "simulation"]
+  contact_rich: false
+  objects: ["cylinder"]
+
+compatibility:
+  robots:
+    - vendor: "franka"
+      models: ["panda"]
+      notes: "The tutorial uses the moveit_resources_panda model and the panda_arm planning group."
+  grippers:
+    - vendor: "franka"
+      models: ["franka_hand"]
+      required: true
+      notes: "The demo assumes the Panda hand model, its named states and the panda_hand frame."
+  sensors: []
+  runtimes: ["ros2", "moveit"]
+
+required_hardware:
+  - "A development computer capable of running the ROS 2, MoveIt and RViz demo stack."
+
+simulation_support:
+  supported: true
+  status: "source_reported"
+  environments: ["ros2", "moveit"]
+  notes: "The upstream launch definition uses mock hardware. This does not establish physical grasp stability."
+  evidence:
+    - type: "other"
+      url: "https://github.com/moveit/moveit2_tutorials/blob/2cdf9511d51651a4b37aab7f77a1a2a05b9a1dab/doc/tutorials/pick_and_place_with_moveit_task_constructor/launch/mtc_demo.launch.py"
+      notes: "Panda demo configuration, controller manager and RViz."
+
+hardware_tested:
+  status: "not_tested"
+  notes: "EXOKERN has not run this task on a physical robot."
+  evidence: []
+
+inputs:
+  - name: "planning_scene_object"
+    type: "moveit_msgs/msg/CollisionObject"
+    notes: "The example defines the cylinder in code. No live vision system is involved."
+outputs:
+  - name: "task_solution"
+    type: "MoveIt Task Constructor solution"
+    notes: "A successful plan can be sent to the configured controllers."
+
+artifacts:
+  - type: "tutorial_source"
+    path: "doc/tutorials/pick_and_place_with_moveit_task_constructor/src/mtc_node.cpp"
+    optional: false
+  - type: "ros_launch"
+    path: "doc/tutorials/pick_and_place_with_moveit_task_constructor/launch/mtc_demo.launch.py"
+    optional: false
+  - type: "ros_launch"
+    path: "doc/tutorials/pick_and_place_with_moveit_task_constructor/launch/pick_place_demo.launch.py"
+    optional: false
+
+safety:
+  real_robot_motion: true
+  risk_grade: "high"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  assumptions:
+    - "Review only the mock hardware demo in isolation from real controllers."
+    - "The execution request can affect hardware if connected to a different control stack."
+  notes: "The motion flag describes the execution interface. The documented demo uses simulated hardware."
+
+metadata_review:
+  level: "manifest_validated"
+  notes: "The reference covers the upstream tutorial and launch files at the pinned revision. No demo execution was reproduced."
+  evidence:
+    - type: "commit"
+      url: "https://github.com/moveit/moveit2_tutorials/commit/2cdf9511d51651a4b37aab7f77a1a2a05b9a1dab"
+    - type: "other"
+      url: "https://github.com/moveit/moveit2_tutorials/blob/2cdf9511d51651a4b37aab7f77a1a2a05b9a1dab/doc/tutorials/pick_and_place_with_moveit_task_constructor/src/mtc_node.cpp"
+
+known_limitations:
+  - "The cylinder pose is specified in the example. Perception and physical contact dynamics are outside the demonstration."
+  - "The repository license is BSD-3-Clause. The tutorial's nested package.xml contains an unresolved license placeholder."
+  - "The Panda model, controller configuration and MoveIt Task Constructor version must agree."
+out_of_scope_use:
+  - "Direct execution on a physical Panda or another robot"
+  - "Inferring reliable grasping from a collision-free plan"
+
+quickstart:
+  mode: "documentation_only"
+  path: "https://github.com/moveit/moveit2_tutorials/blob/2cdf9511d51651a4b37aab7f77a1a2a05b9a1dab/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.rst"
+  commands: []
+  notes: "Inspect the demo launch files and planning stages in the pinned tutorial."

@@ -16,7 +16,7 @@ Use when declared requirements match the user profile closely:
 - required hardware is present
 - required gripper is present
 - required sensors are present
-- runtime requirements overlap
+- all required runtimes are available
 - ROS topic, service, or action contracts can be satisfied
 - metadata, simulation, and hardware evidence are strong enough for the user's intended review stage
 
