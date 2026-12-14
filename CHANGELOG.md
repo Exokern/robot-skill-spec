@@ -15,7 +15,7 @@ The project has not published a tagged release yet.
 ### Added
 
 - Pinned references for the MoveIt 2 Panda tutorial and the Isaac Lab Franka lift environment.
-
+- A UR5e pick-and-place example that documents the robosuite 1.5.2 task and its simulated gripper.
 - Manifest anatomy guide organized around Task, Conditions, Action, Check, and Stop.
 - Upstream-reference manifests pinned to public source commits.
 - Invalid fixtures for evidence, taxonomy, and URL constraints.
@@ -31,7 +31,6 @@ The project has not published a tagged release yet.
 - An omitted simulation declaration now prints `unknown`. Explicit true and false retain their previous meanings.
 - Review coverage only scores ROS interfaces when a ROS runtime or an interface list is declared.
 - The UR5e reference lists MoveIt as optional for standalone use. The folding template requires the gripper described in its checklist.
-
 - README positioning now leads with the review outcome instead of a broad package inventory.
 - Example manifests distinguish upstream references from illustrative templates.
 - Metadata review, simulation evidence, and hardware evidence are independent axes.

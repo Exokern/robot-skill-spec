@@ -70,7 +70,7 @@ test("examples distinguish essential hardware and optional planning software", (
 test("documented reference projects cover multiple package types at pinned revisions", () => {
   const references = [
     "universal-robots-ros2-driver", "realsense-ros2-camera",
-    "franka-panda-example", "isaac-lab-franka-lift",
+    "franka-panda-example", "isaac-lab-franka-lift", "ur5e-pick-place",
   ];
   const types = new Set();
   for (const name of references) {
@@ -88,4 +88,19 @@ test("a simulation with no ROS runtime is not marked as missing ROS interfaces",
   const result = validate(example("isaac-lab-franka-lift"));
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /Missing review fields: .*ros_interfaces/);
+});
+
+test("the UR5e pick-and-place reference describes a simulated task without claiming a result", () => {
+  const manifest = example("ur5e-pick-place");
+  assert.deepEqual(manifest.task.categories, ["pick_place"]);
+  assert.equal(manifest.task.contact_rich, true);
+  assert.equal(manifest.compatibility.robots[0].vendor, "universal_robots");
+  assert.deepEqual(manifest.compatibility.robots[0].models, ["ur5e"]);
+  assert.equal(manifest.compatibility.grippers[0].required, true);
+  assert.deepEqual(manifest.compatibility.grippers[0].models, ["2f_85"]);
+  assert.deepEqual(manifest.compatibility.runtimes, ["mujoco"]);
+  assert.equal(manifest.simulation_support.status, "source_reported");
+  assert.equal(manifest.safety.real_robot_motion, false);
+  assert.equal(manifest.quickstart.mode, "documentation_only");
+  assert.ok(manifest.simulation_support.evidence.every(({ url }) => url.includes(manifest.source.commit)));
 });

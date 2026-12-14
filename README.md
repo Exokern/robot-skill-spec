@@ -35,12 +35,15 @@ The repository includes both upstream-reference manifests and clearly marked ill
 | [RealSense ROS 2 camera](examples/realsense-ros2-camera/robot_skill.yaml) | Upstream repository | `config_pack` | D435 / D455 | `manifest_validated` |
 | [MoveIt 2 pick and place](examples/franka-panda-example/robot_skill.yaml) | Upstream repository | `tutorial` | Panda mock hardware | `manifest_validated` |
 | [Isaac Lab lift task](examples/isaac-lab-franka-lift/robot_skill.yaml) | Upstream repository | `skill_pack` | Simulated Panda | `manifest_validated` |
+| [robosuite pick and place](examples/ur5e-pick-place/robot_skill.yaml) | Upstream repository | `skill_pack` | Simulated UR5e and Robotiq 2F-85 | `manifest_validated` |
 | [UR10e gear insertion](examples/ur10e-gear-insertion-template/robot_skill.yaml) | Illustrative template | `template` | UR10e | `manifest_validated` |
 | [Laundry folding policy](examples/laundry-folding-research-policy/robot_skill.yaml) | Illustrative template | `template` | Custom research platform | `ai_indexed` |
 
 Reference manifests describe public upstream software from its documentation; they are not endorsements or EXOKERN hardware tests. Illustrative templates demonstrate schema structure and do not point to runnable packages.
 
 Try comparing the two Panda examples. The [MoveIt tutorial](https://exokern.github.io/robot-skill-spec/?example=franka-panda-example#manifest-explorer) plans a grasp with a known object pose. The [Isaac Lab task](https://exokern.github.io/robot-skill-spec/?example=isaac-lab-franka-lift#manifest-explorer) defines a training environment. Both document simulation paths. Neither example claims a reproduced result or hardware test.
+
+The [UR5e simulation example](https://exokern.github.io/robot-skill-spec/?example=ur5e-pick-place#manifest-explorer) describes a MuJoCo task. The UR5e driver reference describes a ROS 2 interface. Sharing a robot model does not establish that a policy can move between them.
 
 ## Quick Start
 
