@@ -1,0 +1,124 @@
+schema_version: "0.2"
+id: "org.robosuite.ur5e-pick-place-reference"
+name: "robosuite — UR5e Pick and Place"
+summary: "Review the four-object PickPlace task in robosuite 1.5.2 with a simulated UR5e and its default Robotiq gripper."
+what_it_does: "The MuJoCo environment places four objects in a bin and scores their placement in assigned compartments. An external controller or policy supplies the actions. This reference describes the environment only."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/ARISE-Initiative/robosuite"
+  commit: "824ac14cefcfb7ec125fe5eb2e0bad7364466154"
+
+package:
+  type: "skill_pack"
+  license: "MIT"
+  languages: ["python"]
+  frameworks: ["robosuite", "mujoco"]
+
+task:
+  categories: ["pick_place"]
+  contact_rich: true
+  objects: ["milk", "bread", "cereal", "can"]
+
+compatibility:
+  robots:
+    - vendor: "universal_robots"
+      models: ["ur5e"]
+      required_dof: 6
+      notes: "This review selects the UR5e single-arm model for the configurable PickPlace environment."
+  grippers:
+    - vendor: "robotiq"
+      models: ["2f_85"]
+      required: true
+      notes: "The simulated UR5e defaults to Robotiq85Gripper. A different gripper changes the reviewed configuration."
+  sensors:
+    - type: "rgb_camera"
+      models: ["agentview"]
+      required: false
+      notes: "The simulated agentview camera is enabled by default. It can be disabled when reading object state directly."
+  runtimes: ["mujoco"]
+
+required_hardware:
+  - "A host that supports robosuite 1.5.2, its Python dependencies and MuJoCo. No physical robot or camera is needed."
+
+simulation_support:
+  supported: true
+  status: "source_reported"
+  environments: ["mujoco"]
+  notes: "Upstream defines the task and the robot model separately. No success rate or independently reproduced UR5e run is claimed."
+  evidence:
+    - type: "other"
+      url: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/robosuite/environments/manipulation/pick_place.py"
+      notes: "Single-arm task, default observations, objects and placement checks."
+    - type: "other"
+      url: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/robosuite/models/robots/manipulators/ur5e_robot.py"
+      notes: "UR5e model, default gripper and base placement for bins."
+
+hardware_tested:
+  status: "not_tested"
+  notes: "No physical controller, gripper or camera was evaluated."
+  evidence: []
+
+inputs:
+  - name: "action"
+    type: "controller-dependent simulation action array"
+    notes: "The active simulation controller determines the action layout."
+outputs:
+  - name: "observations"
+    type: "observation dictionary"
+    notes: "Includes configured object, robot and optional image observations."
+  - name: "reward"
+    type: "scalar task reward"
+    notes: "The default sparse reward depends on which objects are in their assigned compartments."
+
+artifacts:
+  - type: "environment"
+    path: "robosuite/environments/manipulation/pick_place.py"
+    optional: false
+  - type: "robot_model"
+    path: "robosuite/models/robots/manipulators/ur5e_robot.py"
+    optional: false
+  - type: "gripper_model"
+    path: "robosuite/models/assets/grippers/robotiq_gripper_85.xml"
+    optional: false
+
+safety:
+  real_robot_motion: false
+  risk_grade: "contact_rich"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  assumptions:
+    - "The simulated environment remains isolated from physical controllers."
+    - "Object poses and camera observations come from the simulator."
+  notes: "This reference supplies no commands for a physical robot."
+
+metadata_review:
+  level: "manifest_validated"
+  notes: "The task definition and model defaults were reviewed at the pinned release. Validation covers the manifest structure."
+  evidence:
+    - type: "commit"
+      url: "https://github.com/ARISE-Initiative/robosuite/commit/824ac14cefcfb7ec125fe5eb2e0bad7364466154"
+    - type: "other"
+      url: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/robosuite/models/assets/grippers/robotiq_gripper_85.xml"
+      notes: "Simulated Robotiq 2F-85 geometry."
+    - type: "other"
+      url: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/robosuite/environments/base.py"
+      notes: "Simulation step input and return values."
+    - type: "other"
+      url: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/tests/test_environments/test_all_environments.py"
+      notes: "The upstream test selects other robots for this task."
+
+known_limitations:
+  - "This is a task definition. The reference includes no trained policy or demonstrated grasp performance."
+  - "The upstream environment test at this revision selects other robots. It does not establish a successful UR5e run."
+  - "The repository identifies MIT for robosuite and separately notes Apache-2.0 terms for MuJoCo."
+out_of_scope_use:
+  - "Transferring simulated actions directly to hardware"
+  - "Inferring successful placement, physical reach or grasp reliability from model availability"
+
+quickstart:
+  mode: "documentation_only"
+  path: "https://github.com/ARISE-Initiative/robosuite/blob/824ac14cefcfb7ec125fe5eb2e0bad7364466154/docs/modules/environments.md#pick-and-place"
+  commands: []
+  notes: "Review the four-object task and compare its observations with those available in your intended setting."
