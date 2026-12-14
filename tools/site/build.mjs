@@ -56,6 +56,7 @@ const examples = readdirSync(exampleRoot, { withFileTypes: true })
       task_categories: manifest.task?.categories ?? [],
       contact_rich: manifest.task?.contact_rich ?? false,
       robots: manifest.compatibility?.robots ?? [],
+      grippers: manifest.compatibility?.grippers ?? [],
       sensors: manifest.compatibility?.sensors ?? [],
       runtimes: manifest.compatibility?.runtimes ?? [],
       simulation_supported: manifest.simulation_support?.supported ?? null,
@@ -88,5 +89,25 @@ writeFileSync(
   }, null, 2)}\n`,
 );
 writeFileSync(join(output, ".nojekyll"), "\n");
+
+// Catch broken downloads and README images before publishing to Pages.
+const html = readFileSync(join(output, "index.html"), "utf8");
+const app = readFileSync(join(output, "app.js"), "utf8");
+for (const file of [
+  "exokern.svg", "favicon.png", "favicon.svg", "apple-touch-icon.png", "social-preview.png",
+  "readme-light.png", "readme-dark.png", "styles.css", "fonts/Inter-Regular.woff2",
+  "fonts/Inter-Medium.woff2", "fonts/Inter-LICENSE.txt", "schema/robot_skill.schema.json",
+]) {
+  if (!existsSync(join(output, file))) throw new Error(`Missing Pages asset: ${file}`);
+}
+for (const [, id] of app.matchAll(/document\.querySelector\("#([\w-]+)"\)/g)) {
+  if (!html.includes(`id="${id}"`)) throw new Error(`Missing element in the manifest explorer: ${id}`);
+}
+if (!html.includes('id="manifest-explorer"') || !examples.length) throw new Error("Missing manifest explorer");
+for (const { slug, raw } of examples) {
+  if (readFileSync(join(output, "examples", slug, "robot_skill.yaml"), "utf8") !== raw) {
+    throw new Error(`Download does not match the displayed manifest: ${slug}`);
+  }
+}
 
 process.stdout.write(`Built documentation with ${examples.length} manifests and ${Object.keys(schema.properties ?? {}).length} top-level schema fields.\n`);
