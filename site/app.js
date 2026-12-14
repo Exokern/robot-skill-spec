@@ -18,6 +18,7 @@ const elements = {
   limitations: document.querySelector("#card-limitations"),
   outOfScope: document.querySelector("#card-out-of-scope"),
   source: document.querySelector("#card-source"),
+  driver: document.querySelector("#card-driver"),
   yaml: document.querySelector("#card-yaml"),
   raw: document.querySelector("#card-raw"),
   copy: document.querySelector("#copy-command"),
@@ -63,7 +64,33 @@ function replaceList(element, items) {
   }));
 }
 
-function renderCard(index) {
+const driverQueries = new Map([
+  ["universal-robots-ros2-driver", "UR5e"],
+  ["realsense-ros2-camera", "RealSense"],
+]);
+
+function showEvidence(items) {
+  const container = elements.evidence;
+  if (!items.length) {
+    container.textContent = "No links declared";
+    return;
+  }
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = `${items.length} source ${items.length === 1 ? "link" : "links"}`;
+  details.append(summary);
+  for (const item of items) {
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.textContent = `${item.axis} · ${item.label} ↗`;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    details.append(link);
+  }
+  container.replaceChildren(details);
+}
+
+function renderCard(index, updateUrl = true) {
   selectedIndex = index;
   const example = examples[index];
   if (!example) return;
@@ -84,11 +111,28 @@ function renderCard(index) {
   elements.hardware.textContent = words(example.hardware_status);
   elements.simulation.textContent = words(example.simulation_status);
   elements.risk.textContent = words(example.risk_grade);
-  elements.evidence.textContent = `${example.evidence_count} linked ${example.evidence_count === 1 ? "item" : "items"}`;
+  showEvidence(example.evidence);
   replaceList(elements.limitations, example.limitations);
   replaceList(elements.outOfScope, example.out_of_scope);
-  elements.source.href = example.source_url;
   elements.source.hidden = !example.source_url;
+  if (example.source_url) {
+    const pinned = example.source_commit && /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(example.source_url);
+    elements.source.href = pinned ? `${example.source_url}/tree/${example.source_commit}` : example.source_url;
+    elements.source.textContent = pinned ? "Reviewed revision ↗" : "Open source ↗";
+  }
+  const driver = driverQueries.get(example.slug);
+  elements.driver.hidden = !driver;
+  if (driver) {
+    elements.driver.href = `https://exokern.github.io/awesome-ros2-robot-drivers/?q=${encodeURIComponent(driver)}#directory`;
+  } else {
+    elements.driver.removeAttribute("href");
+  }
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("example", example.slug);
+    url.hash = "manifest-explorer";
+    history.replaceState(null, "", url);
+  }
   elements.yaml.href = `examples/${example.slug}/robot_skill.yaml`;
   elements.raw.textContent = example.raw;
 }
@@ -146,7 +190,9 @@ async function start() {
     elements.fieldStat.textContent = String(data.schema_field_count);
     elements.exampleStat.textContent = String(examples.length);
     renderList();
-    renderCard(0);
+    const slug = new URLSearchParams(location.search).get("example");
+    const match = examples.findIndex((example) => example.slug === slug);
+    renderCard(match < 0 ? 0 : match, false);
   } catch (error) {
     console.error(error);
     elements.list.setAttribute("aria-busy", "false");
@@ -160,12 +206,16 @@ elements.copy.addEventListener("click", copyCommand);
 document.querySelectorAll("[data-theme-option]").forEach((button) => {
   button.addEventListener("click", () => {
     const preference = button.dataset.themeOption;
-    localStorage.setItem("exokern-theme", preference);
+    try {
+      window.localStorage.setItem("exokern-theme", preference);
+    } catch {
+      // Keep the selection in this document when the browser blocks persistence.
+    }
     applyTheme(preference);
   });
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if ((localStorage.getItem("exokern-theme") || "system") === "system") applyTheme("system");
+  if (document.documentElement.dataset.themePreference === "system") applyTheme("system");
 });
-applyTheme(localStorage.getItem("exokern-theme") || "system");
+applyTheme(document.documentElement.dataset.themePreference || "system");
 start();

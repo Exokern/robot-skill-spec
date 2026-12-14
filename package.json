@@ -30,13 +30,14 @@
     "README.md",
     "CHANGELOG.md",
     "ROADMAP.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc -p tools/validator/tsconfig.json",
     "prepack": "npm run build",
     "validate": "node dist/cli.js validate",
-    "test": "npm run build && node tools/validator/test.mjs",
+    "test": "npm run build && node tools/validator/test.mjs && node --test test/*.test.mjs",
     "site:build": "node tools/site/build.mjs",
     "check": "npm test && npm run site:build"
   },

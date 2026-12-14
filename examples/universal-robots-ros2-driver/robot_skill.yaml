@@ -29,7 +29,7 @@ compatibility:
       notes: "The upstream driver supports a broader UR family; this reference is intentionally narrowed to UR5e review."
   grippers: []
   sensors: []
-  runtimes: ["ros2", "moveit"]
+  runtimes: ["ros2"]
 
 required_hardware:
   - "Universal Robots UR5e and controller"
@@ -107,6 +107,7 @@ metadata_review:
 
 known_limitations:
   - "This reference covers UR5e review only, although the upstream repository supports more UR models."
+  - "MoveIt 2 is optional for the standalone driver and required only for the separate MoveIt workflow."
   - "Resolved topics, controller names, and capabilities depend on launch arguments and ROS 2 distribution."
   - "EXOKERN did not reproduce installation, simulation, or hardware behavior for this manifest."
 

@@ -20,7 +20,7 @@ Compatibility is a set of review inputs, not a promise.
 
 - `compatibility.robots` names exact vendors and models when known.
 - `compatibility.grippers` and `compatibility.sensors` separate required from optional equipment.
-- `compatibility.runtimes` lists software the package actually needs.
+- `compatibility.runtimes` lists software the package actually needs. Describe optional integrations in notes or limitations.
 - `required_hardware` is the human-readable workcell checklist.
 - `simulation_support` separates a documented simulation path from a reproduced result.
 

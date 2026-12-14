@@ -14,6 +14,8 @@ The project has not published a tagged release yet.
 
 ### Added
 
+- Pinned references for the MoveIt 2 Panda tutorial and the Isaac Lab Franka lift environment.
+
 - Manifest anatomy guide organized around Task, Conditions, Action, Check, and Stop.
 - Upstream-reference manifests pinned to public source commits.
 - Invalid fixtures for evidence, taxonomy, and URL constraints.
@@ -24,6 +26,11 @@ The project has not published a tagged release yet.
 - Schema guardrails for contact-rich manifests.
 
 ### Changed
+
+- Source and evidence URLs require an HTTPS host. The offline CLI also checks URL parsing.
+- An omitted simulation declaration now prints `unknown`. Explicit true and false retain their previous meanings.
+- Review coverage only scores ROS interfaces when a ROS runtime or an interface list is declared.
+- The UR5e reference lists MoveIt as optional for standalone use. The folding template requires the gripper described in its checklist.
 
 - README positioning now leads with the review outcome instead of a broad package inventory.
 - Example manifests distinguish upstream references from illustrative templates.

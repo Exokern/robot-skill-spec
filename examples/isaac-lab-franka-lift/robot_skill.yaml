@@ -1,0 +1,115 @@
+schema_version: "0.2"
+id: "org.isaaclab.franka-lift-reference"
+name: "Isaac Lab — Franka Lift"
+summary: "A simulation task for learning to lift an object with a Franka Panda. This reference covers the task definition and PPO training configuration."
+what_it_does: "Isaac-Lift-Franka defines the simulated scene, observations, relative joint actions and reward terms. The upstream RSL-RL configuration describes how to train a policy for that environment."
+version: "0.1.0"
+
+source:
+  type: "github"
+  url: "https://github.com/isaac-sim/IsaacLab"
+  commit: "0d045b5406a5212faefd1776d4750d6b83857ab3"
+
+package:
+  type: "skill_pack"
+  license: "BSD-3-Clause"
+  languages: ["python"]
+  frameworks: ["isaac_lab", "rsl_rl"]
+
+task:
+  categories: ["grasping", "simulation"]
+  contact_rich: true
+  objects: ["simulated graspable object"]
+
+compatibility:
+  robots:
+    - vendor: "franka"
+      models: ["panda"]
+      notes: "The core lift environment uses a simulated Panda articulation."
+  grippers:
+    - vendor: "franka"
+      models: ["franka_hand"]
+      required: true
+      notes: "The modeled hand and finger joints are part of the environment."
+  sensors: []
+  runtimes: ["isaac_lab", "pytorch"]
+
+required_hardware:
+  - "Compute resources compatible with the selected Isaac Lab physics backend and RSL-RL training setup."
+
+simulation_support:
+  supported: true
+  status: "source_reported"
+  environments: ["isaac_lab"]
+  notes: "The pinned source registers the environment and its PPO configuration. EXOKERN has not trained or evaluated a policy."
+  evidence:
+    - type: "other"
+      url: "https://github.com/isaac-sim/IsaacLab/blob/0d045b5406a5212faefd1776d4750d6b83857ab3/source/isaaclab_tasks/isaaclab_tasks/core/lift/config/franka/__init__.py"
+      notes: "Registration of Isaac-Lift-Franka with the FrankaLiftEnvCfg and FrankaPPORunnerCfg entry points."
+
+hardware_tested:
+  status: "not_tested"
+  notes: "No transfer to a real arm or gripper was assessed."
+  evidence: []
+
+inputs:
+  - name: "policy"
+    type: "simulation observation group"
+    notes: "Includes the object orientation, target pose and previous action."
+  - name: "proprio"
+    type: "simulation observation group"
+    notes: "Includes joint positions, velocities and hand state."
+  - name: "perception"
+    type: "simulation observation group"
+    notes: "Includes an object point cloud from the simulated scene."
+outputs:
+  - name: "action"
+    type: "relative joint position action"
+    notes: "The simulation environment defines joint ordering and scaling."
+
+artifacts:
+  - type: "task_registration"
+    path: "source/isaaclab_tasks/isaaclab_tasks/core/lift/config/franka/__init__.py"
+    optional: false
+  - type: "environment"
+    path: "source/isaaclab_tasks/isaaclab_tasks/core/lift/lift_env_cfg.py"
+    optional: false
+  - type: "environment"
+    path: "source/isaaclab_tasks/isaaclab_tasks/core/lift/config/franka/franka_env_cfg.py"
+    optional: false
+  - type: "training_config"
+    path: "source/isaaclab_tasks/isaaclab_tasks/core/lift/config/franka/agents/rsl_rl_ppo_cfg.py"
+    optional: false
+
+safety:
+  real_robot_motion: false
+  risk_grade: "contact_rich"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  assumptions:
+    - "The environment is isolated from physical controllers."
+    - "Observation and action semantics depend on the pinned simulation configuration."
+  notes: "The contact-rich label describes simulated grasping and lifting. No physical execution path is supplied."
+
+metadata_review:
+  level: "manifest_validated"
+  notes: "The source files establish a configurable simulation task. No learned weights or performance results are included in this reference."
+  evidence:
+    - type: "commit"
+      url: "https://github.com/isaac-sim/IsaacLab/commit/0d045b5406a5212faefd1776d4750d6b83857ab3"
+    - type: "other"
+      url: "https://github.com/isaac-sim/IsaacLab/blob/0d045b5406a5212faefd1776d4750d6b83857ab3/source/isaaclab_tasks/isaaclab_tasks/core/lift/config/franka/agents/rsl_rl_ppo_cfg.py"
+
+known_limitations:
+  - "The configuration does not provide a trained checkpoint or a measured success rate."
+  - "Simulated observations may be unavailable on physical robots."
+  - "The license field describes the reviewed source files. Check external assets and runtime terms separately."
+out_of_scope_use:
+  - "Real robot control or transfer without a separate engineering review"
+  - "Treating training parameters as performance evidence"
+
+quickstart:
+  mode: "documentation_only"
+  path: "https://github.com/isaac-sim/IsaacLab/tree/0d045b5406a5212faefd1776d4750d6b83857ab3/source/isaaclab_tasks/isaaclab_tasks/core/lift"
+  commands: []
+  notes: "Read the core lift observation definitions alongside the Franka-specific configuration."

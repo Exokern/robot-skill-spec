@@ -30,7 +30,18 @@ const examples = readdirSync(exampleRoot, { withFileTypes: true })
     const sourcePath = join(exampleRoot, slug, "robot_skill.yaml");
     const raw = readFileSync(sourcePath, "utf8");
     const manifest = parseYaml(raw);
-    const reference = !manifest.source?.url?.includes("github.com/Exokern/robot-skill-spec");
+    const reference = manifest.package?.type !== "template" && Boolean(manifest.source?.url && manifest.source?.commit);
+
+    const evidence = [
+      ["Metadata", manifest.metadata_review],
+      ["Simulation", manifest.simulation_support],
+      ["Hardware", manifest.hardware_tested],
+    ].flatMap(([axis, declaration]) => (declaration?.evidence ?? []).map(({ type, url }) => {
+      const parsed = new URL(url);
+      const filename = parsed.pathname.split("/").filter(Boolean).at(-1);
+      const label = type === "commit" ? "commit" : filename || parsed.hostname;
+      return { axis, url, label };
+    }));
 
     mkdirSync(join(output, "examples", slug), { recursive: true });
     cpSync(sourcePath, join(output, "examples", slug, "robot_skill.yaml"));
@@ -47,14 +58,12 @@ const examples = readdirSync(exampleRoot, { withFileTypes: true })
       robots: manifest.compatibility?.robots ?? [],
       sensors: manifest.compatibility?.sensors ?? [],
       runtimes: manifest.compatibility?.runtimes ?? [],
-      simulation_supported: manifest.simulation_support?.supported ?? false,
+      simulation_supported: manifest.simulation_support?.supported ?? null,
       simulation_status: manifest.simulation_support?.status ?? "not declared",
       hardware_status: manifest.hardware_tested?.status ?? "not declared",
       metadata_review_level: manifest.metadata_review?.level,
-      evidence_count:
-        (manifest.metadata_review?.evidence?.length ?? 0) +
-        (manifest.simulation_support?.evidence?.length ?? 0) +
-        (manifest.hardware_tested?.evidence?.length ?? 0),
+      evidence,
+      evidence_count: evidence.length,
       risk_grade: manifest.safety?.risk_grade ?? "not declared",
       quickstart_mode: manifest.quickstart?.mode ?? "not declared",
       source_url: manifest.source?.url,

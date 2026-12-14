@@ -55,8 +55,7 @@
           "enum": ["github", "upload", "paper", "external"]
         },
         "url": {
-          "type": "string",
-          "pattern": "^https://",
+          "$ref": "#/$defs/https_url",
           "description": "Durable HTTPS link to the public source."
         },
         "commit": {
@@ -368,6 +367,10 @@
     }
   },
   "$defs": {
+    "https_url": {
+      "type": "string",
+      "pattern": "^https://(?:\\[[A-Fa-f0-9:.]+\\]|[^\\s\\\\@/:?#]+)(?::[0-9]{1,5})?(?:[/?#][^\\s\\\\]*)?$"
+    },
     "package_type": {
       "enum": ["skill_pack", "model_pack", "config_pack", "dataset", "tutorial", "template"]
     },
@@ -609,8 +612,7 @@
           "enum": ["log", "video", "paper", "report", "dataset", "commit", "other"]
         },
         "url": {
-          "type": "string",
-          "pattern": "^https://",
+          "$ref": "#/$defs/https_url",
           "description": "Durable HTTPS link to the evidence."
         },
         "notes": {
