@@ -19,4 +19,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm pack --dry-run
+      - name: Verify the packaged CLI in a clean directory
+        run: |
+          package=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
+          tar -tzf "$RUNNER_TEMP/$package" | grep -Fx package/NOTICE
+          npm install --prefix "$RUNNER_TEMP/installed" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/$package"
+          "$RUNNER_TEMP/installed/node_modules/.bin/robot-skill" validate examples/isaac-lab-franka-lift/robot_skill.yaml
