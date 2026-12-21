@@ -1,4 +1,4 @@
-schema_version: "0.2"
+schema_version: "0.3"
 id: "com.exokern.examples.laundry-folding-research-policy"
 name: "Laundry Folding Research Policy Template"
 summary: "Research-oriented folding policy scaffold for deformable-object manipulation experiments."
@@ -19,6 +19,24 @@ task:
   categories: ["folding", "laundry"]
   contact_rich: false
   objects: ["cloth", "shirt", "towel"]
+
+# Illustrative criterion for a separate inspection after the cloth is released.
+# This template records no observed result.
+success_criterion:
+  task: inspect-fold
+  controller: folding.done
+  lineage:
+    edge_distance: [inspection_camera]
+  rules:
+    - signal: edge_error
+      unit: mm
+      sources: [edge_distance]
+      op: le
+      threshold: 10
+      absolute_error: 0.5
+      from_ms: 200
+      through_ms: 500
+      max_gap_ms: 100
 
 compatibility:
   robots:

@@ -76,6 +76,7 @@ const elements = {
   package: document.querySelector("#card-package"),
   target: document.querySelector("#card-target"),
   runtime: document.querySelector("#card-runtime"),
+  criterion: document.querySelector("#card-criterion"),
   hardware: document.querySelector("#card-hardware"),
   simulation: document.querySelector("#card-simulation"),
   risk: document.querySelector("#card-risk"),
@@ -163,6 +164,13 @@ function renderCard(index, updateUrl = true) {
   elements.package.textContent = words(example.package_type);
   elements.target.textContent = targetLabel(example);
   elements.runtime.textContent = example.runtimes.map(words).join(", ") || "Not specified";
+  const rules = example.success_criterion?.rules;
+  elements.criterion.textContent = rules ? rules.map((rule) => {
+    const op = { lt: "<", le: "≤", eq: "=", ge: "≥", gt: ">" }[rule.op];
+    const bound = rule.absolute_error ? " ± " + rule.absolute_error : "";
+    return words(rule.signal) + bound + " " + op + " " + rule.threshold + " " + rule.unit
+      + " from " + rule.from_ms + " to " + rule.through_ms + " ms";
+  }).join(" and ") : "Not declared";
   elements.metadataReview.textContent = words(example.metadata_review_level);
   elements.hardware.textContent = words(example.hardware_status);
   elements.simulation.textContent = words(example.simulation_status);

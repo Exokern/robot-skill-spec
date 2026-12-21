@@ -1,21 +1,12 @@
 # Roadmap
 
-The Robot Skill Spec is pre-1.0. The near-term goal is not to add every possible field; it is to prove that the current vocabulary works across real public robot software.
+The Robot Skill Spec is pre-1.0. The next step is to test the vocabulary against public robot software.
 
-## First Tagged Release
+## 0.3 release
 
-The first release is ready when:
+Install the validator from the GitHub release tarball or build it from a checkout. Use its `criterion` output to exchange measurement plans without duplicating them across downstream tools. Version 0.2 remains readable.
 
-- the schema, examples, validator, and documentation pass CI
-- at least three upstream-reference manifests cover different package types
-- every positive simulation, hardware, or owner-confirmation claim has durable evidence on the correct axis
-- invalid fixtures protect the core compatibility and evidence rules
-- schema changes are recorded in the changelog
-- the CLI package can be installed and invoked from a clean environment
-
-Until those gates are met, use the CLI from a repository checkout.
-
-## Next: Adoption Proof
+## Adoption tests
 
 - Test the manifest against ROS 2 drivers, perception configs, simulation tasks, model packs, and datasets.
 - Add a small conformance corpus maintained by package owners or upstream contributors.

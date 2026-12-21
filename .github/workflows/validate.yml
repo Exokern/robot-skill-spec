@@ -24,4 +24,7 @@ jobs:
           package=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
           tar -tzf "$RUNNER_TEMP/$package" | grep -Fx package/NOTICE
           npm install --prefix "$RUNNER_TEMP/installed" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/$package"
-          "$RUNNER_TEMP/installed/node_modules/.bin/robot-skill" validate examples/isaac-lab-franka-lift/robot_skill.yaml
+          cli="$RUNNER_TEMP/installed/node_modules/.bin/robot-skill"
+          "$cli" validate examples/isaac-lab-franka-lift/robot_skill.yaml
+          "$cli" criterion examples/laundry-folding-research-policy/robot_skill.yaml > "$RUNNER_TEMP/criterion.json"
+          node -e "const c = require(process.argv[1]); if (c.task !== 'inspect-fold' || c.rules[0].absolute_error !== 0.5) process.exit(1)" "$RUNNER_TEMP/criterion.json"

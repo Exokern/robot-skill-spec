@@ -5,7 +5,17 @@
 
 Describe a robot skill’s task, requirements and test evidence in one `robot_skill.yaml` file.
 
-**[Explore examples ↗](https://exokern.github.io/robot-skill-spec/#manifest-explorer)** · [Schema 0.2 · public draft](schemas/robot_skill.schema.json) · [Field guide](docs/manifest-anatomy.md)
+**[Explore examples ↗](https://exokern.github.io/robot-skill-spec/#manifest-explorer)** · [Schema 0.3 · public draft](schemas/robot_skill.schema.json) · [Field guide](docs/manifest-anatomy.md)
+
+## Define what counts as success
+
+A folding routine may finish with an edge still out of place. The [folding template](examples/laundry-folding-research-policy/robot_skill.yaml) specifies an independent edge measurement, its tolerance and the observation window. Read the [criterion format](docs/success-criterion.md) or extract it as JSON from a checkout after building the validator.
+
+```sh
+node dist/cli.js criterion examples/laundry-folding-research-policy/robot_skill.yaml
+```
+
+Version 0.3 adds `fairino` and `i2rt` to the robot vocabulary. The validator still accepts 0.2 files. A declared rule describes the test. Passing it requires separate observations. [BIRCH](https://github.com/Exokern/birch) can help design the measurement and compare recorded results with a controller report.
 
 ## Examples
 
@@ -49,7 +59,7 @@ The validator checks link syntax offline. Review the sources for [compatibility]
 <summary>Minimal manifest</summary>
 
 ```yaml
-schema_version: "0.2"
+schema_version: "0.3"
 id: "org.example.ur5e.safe-move"
 name: "UR5e Safe Move Template"
 summary: "Metadata template for a bounded UR5e joint-space motion review."

@@ -41,6 +41,8 @@ Initial normalized robot vendors:
 - `fanuc`
 - `unitree`
 - `reachy`
+- `fairino` for [FAIRINO](https://github.com/FAIR-INNOVATION/frcobot_ros2) in 0.3
+- `i2rt` for [I2RT](https://github.com/i2rt-robotics/i2rt) in 0.3
 - `custom`
 - `unknown`
 

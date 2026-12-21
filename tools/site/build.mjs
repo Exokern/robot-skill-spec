@@ -12,8 +12,11 @@ rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 cpSync(join(root, "site"), output, { recursive: true });
 
-mkdirSync(join(output, "schema"), { recursive: true });
-cpSync(join(root, "schemas/robot_skill.schema.json"), join(output, "schema/robot_skill.schema.json"));
+// Preserve existing /schema links and the canonical /schemas path in the JSON Schema ID.
+for (const folder of ["schema", "schemas"]) {
+  mkdirSync(join(output, folder), { recursive: true });
+  cpSync(join(root, "schemas/robot_skill.schema.json"), join(output, folder, "robot_skill.schema.json"));
+}
 
 mkdirSync(join(output, "docs"), { recursive: true });
 for (const file of readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md"))) {
@@ -54,6 +57,8 @@ const examples = readdirSync(exampleRoot, { withFileTypes: true })
       what_it_does: manifest.what_it_does,
       package_type: manifest.package?.type,
       task_categories: manifest.task?.categories ?? [],
+      schema_version: manifest.schema_version,
+      success_criterion: manifest.success_criterion ?? null,
       contact_rich: manifest.task?.contact_rich ?? false,
       robots: manifest.compatibility?.robots ?? [],
       grippers: manifest.compatibility?.grippers ?? [],
@@ -83,7 +88,7 @@ mkdirSync(join(output, "data"), { recursive: true });
 writeFileSync(
   join(output, "data/examples.json"),
   `${JSON.stringify({
-    schema_version: schema.properties?.schema_version?.const ?? "unknown",
+    schema_version: schema.properties.schema_version.enum.at(-1),
     schema_field_count: Object.keys(schema.properties ?? {}).length,
     examples,
   }, null, 2)}\n`,

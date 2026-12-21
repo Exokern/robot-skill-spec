@@ -2,9 +2,14 @@
 
 All notable semantic changes to the Robot Skill Spec will be documented here.
 
-The project has not published a tagged release yet.
+## 0.3.0 · 2026-12-21
 
-## Unreleased
+- Added the optional `success_criterion` field, independent measurement rules and source lineage. The folding template demonstrates the format.
+- Added offline checks for reversed windows, repeated signals, circular lineage and shared sources. The `criterion` command extracts the validated plan as JSON.
+- Added the `fairino` and `i2rt` robot vendors. The 0.2 vocabulary is unchanged for existing manifests.
+- Fixed the simulation evidence fixture so its negative test exercises the schema after a successful YAML parse.
+
+## 0.2 · Previous draft
 
 ### Breaking
 

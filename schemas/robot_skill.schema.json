@@ -19,7 +19,8 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.2"
+      "enum": ["0.2", "0.3"],
+      "description": "Use 0.3 for outcome criteria or FAIRINO and I2RT robot identifiers. Existing 0.2 manifests remain valid."
     },
     "id": {
       "type": "string",
@@ -120,6 +121,9 @@
           "default": []
         }
       }
+    },
+    "success_criterion": {
+      "$ref": "#/$defs/success_criterion"
     },
     "compatibility": {
       "type": "object",
@@ -392,8 +396,64 @@
         "config"
       ]
     },
+    "measurement_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "measurement_sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/measurement_name" }
+    },
+    "measurement_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal", "unit", "sources", "op", "threshold", "from_ms", "through_ms", "max_gap_ms"],
+      "properties": {
+        "signal": { "$ref": "#/$defs/measurement_name" },
+        "unit": { "$ref": "#/$defs/measurement_name" },
+        "sources": { "$ref": "#/$defs/measurement_sources" },
+        "op": { "enum": ["lt", "le", "eq", "ge", "gt"] },
+        "threshold": { "type": "number" },
+        "absolute_error": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Symmetric error bound in the declared unit. An interval spanning the decision boundary leaves the sample unresolved."
+        },
+        "from_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "through_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "max_gap_ms": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      }
+    },
+    "success_criterion": {
+      "type": "object",
+      "description": "Every independent rule must pass. The controller report is compared separately. Missing coverage cannot earn a pass.",
+      "additionalProperties": false,
+      "required": ["task", "controller", "rules"],
+      "properties": {
+        "task": { "$ref": "#/$defs/measurement_name" },
+        "controller": { "$ref": "#/$defs/measurement_name" },
+        "lineage": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": { "$ref": "#/$defs/measurement_name" },
+          "additionalProperties": { "$ref": "#/$defs/measurement_sources" },
+          "description": "Derived source names mapped to direct parent names. Unlisted sources are declared raw."
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": { "$ref": "#/$defs/measurement_rule" }
+        }
+      }
+    },
     "robot_vendor": {
-      "enum": ["universal_robots", "franka", "kuka", "abb", "fanuc", "unitree", "reachy", "custom", "unknown"]
+      "enum": ["universal_robots", "franka", "kuka", "abb", "fanuc", "unitree", "reachy", "fairino", "i2rt", "custom", "unknown"]
     },
     "runtime": {
       "enum": [
@@ -622,6 +682,26 @@
     }
   },
   "allOf": [
+    {
+      "if": { "properties": { "schema_version": { "const": "0.2" } } },
+      "then": {
+        "properties": {
+          "success_criterion": false,
+          "compatibility": {
+            "type": "object",
+            "properties": {
+              "robots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "vendor": { "not": { "enum": ["fairino", "i2rt"] } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {

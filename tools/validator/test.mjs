@@ -1,6 +1,7 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { parse } from "yaml";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -41,6 +42,7 @@ for (const file of validFiles) {
 
 for (const [name, expectedText] of invalidCases) {
   const file = join(root, "test/fixtures/invalid", name);
+  parse(readFileSync(file, "utf8")); // Negative schema fixtures must be valid YAML.
   const result = runValidator(file);
   const output = `${result.stdout}${result.stderr}`;
   if (result.status === 0 || !output.includes(expectedText)) {

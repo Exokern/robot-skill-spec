@@ -45,6 +45,8 @@ Commands should be omitted when copying them without local context could imply u
 
 ## 4. Check
 
+Use an optional [success criterion](success-criterion.md) in 0.3 to declare what must be measured, in which unit and at which times. Keep the observations and the decision separately.
+
 The check section separates a valid manifest from proven behavior across three independent axes.
 
 - `metadata_review` records who or what reviewed the manifest description.

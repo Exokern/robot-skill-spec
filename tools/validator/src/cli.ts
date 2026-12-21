@@ -9,7 +9,21 @@ interface Link {
   url: string;
 }
 
+interface Criterion {
+  task: string;
+  controller: string;
+  lineage?: Record<string, string[]>;
+  rules: Array<{
+    signal: string;
+    sources: string[];
+    from_ms: number;
+    through_ms: number;
+  }>;
+}
+
 interface RobotSkillManifest {
+  schema_version: string;
+  success_criterion?: Criterion;
   source?: Link;
   what_it_does?: string;
   package?: {
@@ -66,9 +80,11 @@ function usage(exitCode = 1): never {
   const stream = exitCode === 0 ? process.stdout : process.stderr;
   stream.write(`Usage:
   robot-skill validate path/to/robot_skill.yaml
+  robot-skill criterion path/to/robot_skill.yaml
 
 Commands:
-  validate    Validate a robot_skill.yaml file against schemas/robot_skill.schema.json
+  validate    Validate a manifest and its declared evidence sources offline
+  criterion   Emit a validated success criterion as JSON, without evaluating a trial
 `);
   process.exit(exitCode);
 }
@@ -80,7 +96,7 @@ function schemaPath(): string {
 
 function loadYaml(path: string): unknown {
   const text = readFileSync(path, "utf8");
-  return parseYaml(text);
+  return parseYaml(text, { maxAliasCount: 100, prettyErrors: false });
 }
 
 function formatErrors(errors: ErrorObject[] | null | undefined): string[] {
@@ -177,10 +193,58 @@ function invalidLinkPaths(manifest: RobotSkillManifest): string[] {
   return invalid;
 }
 
+// Channel independence depends on the whole graph, not just distinct strings.
+// The schema limits depth and fan-out. Memoize the raw origins of each channel.
+function criterionError(plan: Criterion): string | undefined {
+  const parents = new Map(Object.entries(plan.lineage ?? {}));
+  const memo = new Map<string, Set<string>>();
+  const active = new Set<string>();
+  function origins(name: string): Set<string> | undefined {
+    if (active.has(name)) return undefined;
+    if (memo.has(name)) return memo.get(name);
+    const direct = parents.get(name);
+    if (!direct) return new Set([name]);
+    active.add(name);
+    const roots = new Set<string>();
+    for (const parent of direct) {
+      const ancestors = origins(parent);
+      if (!ancestors) return undefined;
+      for (const ancestor of ancestors) roots.add(ancestor);
+    }
+    active.delete(name);
+    memo.set(name, roots);
+    return roots;
+  }
+  for (const name of parents.keys()) {
+    if (!origins(name)) return "/lineage: circular source declaration";
+  }
+  const controller = origins(plan.controller);
+  const signals = new Set<string>();
+  for (const [i, rule] of plan.rules.entries()) {
+    const path = "/rules/" + i;
+    if (rule.from_ms > rule.through_ms) return path + ": reversed time window";
+    if (signals.has(rule.signal)) return path + "/signal: duplicate signal";
+    signals.add(rule.signal);
+    const used = new Set(controller);
+    for (const source of rule.sources) {
+      for (const origin of origins(source) ?? []) {
+        if (used.has(origin)) return path + "/sources: shared controller or measurement origin";
+        used.add(origin);
+      }
+    }
+  }
+}
+
 function printSummary(manifest: RobotSkillManifest): void {
+  const plan = manifest.success_criterion;
+  const summary = plan
+    ? plan.task + " (" + plan.rules.length + (plan.rules.length === 1 ? " rule)" : " rules)")
+    : "not declared";
   const simulation = manifest.simulation_support?.supported;
   const completeness = skillCardCompleteness(manifest);
-  process.stdout.write(`Package type: ${manifest.package?.type ?? "unknown"}
+  process.stdout.write(`Schema version: ${manifest.schema_version}
+Success criterion: ${summary}
+Package type: ${manifest.package?.type ?? "unknown"}
 Task categories: ${manifest.task?.categories?.join(", ") || "none declared"}
 Robot models: ${robotModels(manifest)}
 Required hardware: ${requiredHardware(manifest)}
@@ -196,7 +260,7 @@ Scope: metadata and URL syntax only. Review the linked evidence separately.
 `);
 }
 
-function validate(filePath: string): number {
+function validate(filePath: string, criterionOnly: boolean): number {
   const schema = JSON.parse(readFileSync(schemaPath(), "utf8")) as object;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   const validateManifest = ajv.compile(schema);
@@ -204,10 +268,8 @@ function validate(filePath: string): number {
   let manifest: unknown;
   try {
     manifest = loadYaml(filePath);
-  } catch (error) {
-    process.stderr.write(`Invalid robot_skill.yaml
-Could not read or parse YAML: ${error instanceof Error ? error.message : String(error)}
-`);
+  } catch {
+    process.stderr.write("Invalid robot_skill.yaml\nCould not read or parse YAML. Check the file and duplicate keys.\n");
     return 1;
   }
 
@@ -225,6 +287,22 @@ ${formatErrors(validateManifest.errors).join("\n")}
     return 1;
   }
 
+  const plan = (manifest as RobotSkillManifest).success_criterion;
+  if (plan) {
+    const problem = criterionError(plan);
+    if (problem) {
+      process.stderr.write("Invalid robot_skill.yaml\n- /success_criterion" + problem + "\n");
+      return 1;
+    }
+  }
+  if (criterionOnly) {
+    if (!plan) {
+      process.stderr.write("No success_criterion declared.\n");
+      return 1;
+    }
+    process.stdout.write(JSON.stringify(plan, null, 2) + "\n");
+    return 0;
+  }
   process.stdout.write("Valid robot_skill.yaml\n");
   printSummary(manifest as RobotSkillManifest);
   return 0;
@@ -233,9 +311,9 @@ ${formatErrors(validateManifest.errors).join("\n")}
 function main(): never {
   const [, , command, target] = process.argv;
   if (!command || command === "--help" || command === "-h") usage(command ? 0 : 1);
-  if (command !== "validate") usage(1);
+  if (command !== "validate" && command !== "criterion") usage(1);
   if (!target) usage(1);
-  process.exit(validate(resolve(process.cwd(), target)));
+  process.exit(validate(resolve(process.cwd(), target), command === "criterion"));
 }
 
 main();
