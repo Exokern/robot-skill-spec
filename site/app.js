@@ -200,8 +200,8 @@ function renderCard(index, updateUrl = true) {
     "git clone https://github.com/Exokern/robot-skill-spec.git",
     "cd robot-skill-spec",
     "npm ci",
-    "npm test",
-    `npm run validate -- ${path}`,
+    "npm run build",
+    `node dist/cli.js validate ${path}`,
   ].join("\n");
   elements.copy.textContent = "Copy";
   if (updateUrl) {

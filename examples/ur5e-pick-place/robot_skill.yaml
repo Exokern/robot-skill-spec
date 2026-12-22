@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "org.robosuite.ur5e-pick-place-reference"
-name: "robosuite — UR5e Pick and Place"
+name: "robosuite: UR5e Pick and Place"
 summary: "Review the four-object PickPlace task in robosuite 1.5.2 with a simulated UR5e and its default Robotiq gripper."
 what_it_does: "The MuJoCo environment places four objects in a bin and scores their placement in assigned compartments. An external controller or policy supplies the actions. This reference describes the environment only."
 version: "0.1.0"

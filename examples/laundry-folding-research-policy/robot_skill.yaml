@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.3"
 id: "com.exokern.examples.laundry-folding-research-policy"
 name: "Laundry Folding Research Policy Template"

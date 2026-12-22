@@ -23,7 +23,7 @@
   --ink: #fff;
   --graphic-stroke: var(--fg);
   --graphic-line: var(--muted);
-  --signal: #a63f18;
+  --signal: #477b95;
   --margin: 40px;
   --header-height: 72px;
   scroll-padding-top: var(--header-height);
@@ -42,7 +42,7 @@
   --ink: #161616;
   --graphic-stroke: #74797d;
   --graphic-line: #74797d;
-  --signal: #ed7440;
+  --signal: #8caebf;
 }
 
 * { box-sizing: border-box; }

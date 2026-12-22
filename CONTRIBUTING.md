@@ -31,7 +31,11 @@ Schema proposals should include:
 
 ## Adding Examples
 
-Examples should live under `examples/<short-name>/robot_skill.yaml`.
+Examples should live under `examples/<short-name>/robot_skill.yaml`. Start the file with this line, so that editors with YAML support check it while you type:
+
+```yaml
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
+```
 
 Choose one example boundary and state it explicitly:
 

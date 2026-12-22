@@ -1,9 +1,9 @@
 {
   "name": "@exokern/robot-skill-spec",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "type": "module",
-  "description": "One manifest for what a robot skill does, needs, exposes, and has actually proven.",
+  "description": "One YAML file that says what a robot skill needs and what was really tested. The validator rejects claims without evidence.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -20,7 +20,7 @@
     "access": "public"
   },
   "bin": {
-    "robot-skill": "./dist/cli.js"
+    "robot-skill": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -46,8 +46,10 @@
     "ros2",
     "isaac-lab",
     "robot-skills",
+    "robot-learning",
+    "physical-ai",
     "metadata",
-    "schema",
+    "json-schema",
     "yaml"
   ],
   "dependencies": {

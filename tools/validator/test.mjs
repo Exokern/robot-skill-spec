@@ -23,11 +23,11 @@ function runValidator(file) {
 
 const validFiles = manifestFiles(join(root, "examples"));
 const invalidCases = [
-  ["sim-tested-without-evidence.yaml", "evidence"],
-  ["hardware-tested-without-evidence.yaml", "evidence"],
-  ["unsupported-runtime.yaml", "allowed values"],
-  ["insecure-source-url.yaml", "must match pattern"],
-  ["contact-rich-without-safety.yaml", "must have required property 'safety'"],
+  ["sim-tested-without-evidence.yaml", "simulation_support says reproduced, but no evidence is linked"],
+  ["hardware-tested-without-evidence.yaml", "hardware_tested says lab_tested, but no evidence is linked"],
+  ["unsupported-runtime.yaml", "compatibility.runtimes does not allow ros1"],
+  ["insecure-source-url.yaml", "source.url must be a full https:// link"],
+  ["contact-rich-without-safety.yaml", "task.contact_rich is true, but safety is missing"],
 ];
 
 let failures = 0;

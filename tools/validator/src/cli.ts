@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "yaml";
+import { parse as parseYaml, YAMLParseError } from "yaml";
+import { fieldName, formatProblems, patterns, plainErrors, type Problem } from "./messages.js";
 
 interface Link {
   url: string;
@@ -94,21 +95,19 @@ function schemaPath(): string {
   return resolve(currentDir, "../schemas/robot_skill.schema.json");
 }
 
-function loadYaml(path: string): unknown {
-  const text = readFileSync(path, "utf8");
-  return parseYaml(text, { maxAliasCount: 100, prettyErrors: false });
+function reject(problems: Problem[]): number {
+  process.stderr.write(`Invalid robot_skill.yaml\n${formatProblems(problems)}`);
+  return 1;
 }
 
-function formatErrors(errors: ErrorObject[] | null | undefined): string[] {
-  if (!errors?.length) return [];
-  return errors.map((error) => {
-    const path = error.instancePath || "/";
-    const allowed =
-      error.params && "allowedValues" in error.params
-        ? ` (${(error.params.allowedValues as unknown[]).join(", ")})`
-        : "";
-    return `- ${path}: ${error.message ?? "invalid"}${allowed}`;
-  });
+// Name the line, not its content. The content can be private and end up in CI logs.
+function yamlProblem(error: unknown, text: string): Problem {
+  if (!(error instanceof YAMLParseError)) return { text: "the YAML cannot be read", path: "/" };
+  const problem =
+    error.code === "DUPLICATE_KEY" ? "the same key appears twice"
+    : error.code === "TAB_AS_INDENT" ? "a tab is used for indentation, YAML needs spaces"
+    : "the YAML cannot be read, check indentation, quotes and brackets";
+  return { text: problem, path: `line ${text.slice(0, error.pos[0]).split("\n").length}` };
 }
 
 function robotModels(manifest: RobotSkillManifest): string {
@@ -175,8 +174,8 @@ function skillCardCompleteness(manifest: RobotSkillManifest): { percent: number;
 
 // Parse the full authority as well as checking the portable schema pattern.
 // Validation is offline. A parsable URL says nothing about the linked claim.
-function invalidLinkPaths(manifest: RobotSkillManifest): string[] {
-  const invalid: string[] = [];
+function invalidLinks(manifest: RobotSkillManifest): Problem[] {
+  const invalid: Problem[] = [];
   function inspect(link: Link, path: string): void {
     try {
       const url = new URL(link.url);
@@ -184,7 +183,7 @@ function invalidLinkPaths(manifest: RobotSkillManifest): string[] {
     } catch {
       // Report paths only. Avoid echoing private link contents in CI logs.
     }
-    invalid.push(path);
+    invalid.push({ text: `${fieldName(path)} ${patterns["#/$defs/https_url/pattern"]}`, path });
   }
   if (manifest.source) inspect(manifest.source, "/source/url");
   for (const axis of ["metadata_review", "simulation_support", "hardware_tested"] as const) {
@@ -195,7 +194,7 @@ function invalidLinkPaths(manifest: RobotSkillManifest): string[] {
 
 // Channel independence depends on the whole graph, not just distinct strings.
 // The schema limits depth and fan-out. Memoize the raw origins of each channel.
-function criterionError(plan: Criterion): string | undefined {
+function criterionError(plan: Criterion): Problem | undefined {
   const parents = new Map(Object.entries(plan.lineage ?? {}));
   const memo = new Map<string, Set<string>>();
   const active = new Set<string>();
@@ -216,19 +215,22 @@ function criterionError(plan: Criterion): string | undefined {
     return roots;
   }
   for (const name of parents.keys()) {
-    if (!origins(name)) return "/lineage: circular source declaration";
+    if (!origins(name)) return { text: "a source in success_criterion.lineage depends on itself", path: "/success_criterion/lineage" };
   }
   const controller = origins(plan.controller);
   const signals = new Set<string>();
   for (const [i, rule] of plan.rules.entries()) {
-    const path = "/rules/" + i;
-    if (rule.from_ms > rule.through_ms) return path + ": reversed time window";
-    if (signals.has(rule.signal)) return path + "/signal: duplicate signal";
+    const path = `/success_criterion/rules/${i}`;
+    const name = `success_criterion rule ${i + 1}`;
+    if (rule.from_ms > rule.through_ms) return { text: `${name} ends before it starts`, path };
+    if (signals.has(rule.signal)) return { text: `${name} measures the same signal as an earlier rule`, path: `${path}/signal` };
     signals.add(rule.signal);
     const used = new Set(controller);
     for (const source of rule.sources) {
       for (const origin of origins(source) ?? []) {
-        if (used.has(origin)) return path + "/sources: shared controller or measurement origin";
+        if (used.has(origin)) {
+          return { text: `${name} uses a source that shares its origin with the controller or another source`, path: `${path}/sources` };
+        }
         used.add(origin);
       }
     }
@@ -262,39 +264,32 @@ Scope: metadata and URL syntax only. Review the linked evidence separately.
 
 function validate(filePath: string, criterionOnly: boolean): number {
   const schema = JSON.parse(readFileSync(schemaPath(), "utf8")) as object;
-  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  const ajv = new Ajv2020({ allErrors: true, strict: true, verbose: true });
   const validateManifest = ajv.compile(schema);
+
+  let text: string;
+  try {
+    text = readFileSync(filePath, "utf8");
+  } catch {
+    process.stderr.write("Could not open the file. Check the path.\n");
+    return 1;
+  }
 
   let manifest: unknown;
   try {
-    manifest = loadYaml(filePath);
-  } catch {
-    process.stderr.write("Invalid robot_skill.yaml\nCould not read or parse YAML. Check the file and duplicate keys.\n");
-    return 1;
+    manifest = parseYaml(text, { maxAliasCount: 100, prettyErrors: false });
+  } catch (error) {
+    return reject([yamlProblem(error, text)]);
   }
 
-  if (!validateManifest(manifest)) {
-    process.stderr.write(`Invalid robot_skill.yaml
-${formatErrors(validateManifest.errors).join("\n")}
-`);
-    return 1;
-  }
+  if (!validateManifest(manifest)) return reject(plainErrors(validateManifest.errors ?? [], manifest));
 
-  const invalidPaths = invalidLinkPaths(manifest as RobotSkillManifest);
-  if (invalidPaths.length) {
-    process.stderr.write("Invalid robot_skill.yaml\n");
-    for (const path of invalidPaths) process.stderr.write(`- ${path}: expected a valid HTTPS URL\n`);
-    return 1;
-  }
+  const links = invalidLinks(manifest as RobotSkillManifest);
+  if (links.length) return reject(links);
 
   const plan = (manifest as RobotSkillManifest).success_criterion;
-  if (plan) {
-    const problem = criterionError(plan);
-    if (problem) {
-      process.stderr.write("Invalid robot_skill.yaml\n- /success_criterion" + problem + "\n");
-      return 1;
-    }
-  }
+  const problem = plan && criterionError(plan);
+  if (problem) return reject([problem]);
   if (criterionOnly) {
     if (!plan) {
       process.stderr.write("No success_criterion declared.\n");

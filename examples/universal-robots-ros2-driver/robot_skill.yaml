@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "org.universal-robots.ros2-driver.ur5e-reference"
-name: "Universal Robots ROS 2 Driver — UR5e Reference"
+name: "Universal Robots ROS 2 Driver: UR5e Reference"
 summary: "Reference manifest for reviewing UR5e bringup and control interfaces in the upstream Universal Robots ROS 2 driver."
 what_it_does: "Describes the upstream ROS 2 driver surfaces used to bring up a UR5e, publish joint state, and accept controller goals; this manifest does not add a robot skill or prove a hardware deployment."
 version: "0.1.0"

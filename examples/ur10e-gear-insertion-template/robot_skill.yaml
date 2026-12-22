@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "com.exokern.examples.ur10e-gear-insertion-template"
 name: "UR10e Gear Insertion Template"

@@ -40,7 +40,7 @@ test("malformed YAML cannot emit criteria or echo private inputs", () => {
   const result = cli(raw + "\nschema_version: private-marker\n", "criterion");
   assert.equal(result.status, 1);
   assert.equal(result.stdout, "");
-  assert.match(result.stderr, /duplicate keys/);
+  assert.match(result.stderr, /the same key appears twice/);
   assert.doesNotMatch(result.stderr, /private-marker|criterion-test-/);
 });
 
@@ -93,22 +93,25 @@ test("schema rejects incomplete rules, blank units, ambiguous windows and execut
 });
 
 test("CLI catches invalid lineage, source reuse and reversed time windows", () => {
-  for (const mutate of [
-    c => c.rules[0].sources = [c.controller],
-    c => c.rules[0].sources = ["completion"],
-    c => c.lineage.corner_error = ["completion"],
-    c => c.lineage.a = ["a"],
-    c => c.lineage = { a: ["b"], b: ["a"] },
-    c => c.rules[0].sources.push("metrology"),
-    c => c.rules.push({ ...c.rules[0], threshold: 42 }),
-    c => c.rules[0].through_ms = 20,
+  const shared = "success_criterion rule 1 uses a source that shares its origin with the controller or another source\n  /success_criterion/rules/0/sources";
+  const circular = "a source in success_criterion.lineage depends on itself\n  /success_criterion/lineage";
+  for (const [mutate, message] of [
+    [c => c.rules[0].sources = [c.controller], shared],
+    [c => c.rules[0].sources = ["completion"], shared],
+    [c => c.lineage.corner_error = ["completion"], shared],
+    [c => c.lineage.a = ["a"], circular],
+    [c => c.lineage = { a: ["b"], b: ["a"] }, circular],
+    [c => c.rules[0].sources.push("metrology"), shared],
+    [c => c.rules.push({ ...c.rules[0], threshold: 42 }),
+      "success_criterion rule 2 measures the same signal as an earlier rule\n  /success_criterion/rules/1/signal"],
+    [c => c.rules[0].through_ms = 20, "success_criterion rule 1 ends before it starts\n  /success_criterion/rules/0"],
   ]) {
     const m = example();
     mutate(m.success_criterion);
     const r = cli(m, "criterion");
     assert.equal(r.status, 1);
     assert.equal(r.stdout, "");
-    assert.match(r.stderr, /success_criterion/);
+    assert.equal(r.stderr, `Invalid robot_skill.yaml\n- ${message}\n`);
   }
 });
 

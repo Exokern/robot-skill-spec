@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "org.realsenseai.realsense-ros.d435-d455-reference"
-name: "RealSense ROS 2 Camera — D435/D455 Reference"
+name: "RealSense ROS 2 Camera: D435/D455 Reference"
 summary: "Reference manifest for reviewing RGB-D topics and setup assumptions in the upstream RealSense ROS 2 wrapper."
 what_it_does: "Describes representative color, depth, camera-info, and transform outputs from the upstream RealSense ROS 2 camera wrapper; it does not include object-pose estimation or robot motion."
 version: "0.1.0"

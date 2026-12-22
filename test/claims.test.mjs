@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -60,6 +60,22 @@ test("missing, negative and positive simulation declarations stay distinct", () 
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.includes("Simulation support: " + expected + "\n"), expected);
   }
+});
+
+test("every example starts with the schema line that editors read", () => {
+  const { homepage } = JSON.parse(read("package.json"));
+  const line = `# yaml-language-server: $schema=${homepage}schema/robot_skill.schema.json\n`;
+  const names = readdirSync(new URL("../examples/", import.meta.url));
+  assert.ok(names.length);
+  for (const name of names) assert.ok(read(`examples/${name}/robot_skill.yaml`).startsWith(line), name);
+  assert.ok(read("README.md").split("```yaml\n")[1].startsWith(line), "README.md");
+});
+
+test("the README shows what the validator prints for a claim without evidence", () => {
+  const [command, ...output] = read("README.md").split("```text\n")[1].split("```")[0].split("\n");
+  assert.equal(command, "$ node dist/cli.js validate robot_skill.yaml");
+  const result = spawnSync(process.execPath, ["dist/cli.js", "validate", "test/fixtures/invalid/hardware-tested-without-evidence.yaml"], { encoding: "utf8" });
+  assert.equal(result.stderr, output.join("\n"));
 });
 
 test("examples distinguish essential hardware and optional planning software", () => {

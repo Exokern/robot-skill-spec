@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "org.moveit.tutorials.panda-mtc-reference"
-name: "MoveIt 2 — Panda Pick and Place"
+name: "MoveIt 2: Panda Pick and Place"
 summary: "Review how the MoveIt Task Constructor tutorial plans and executes a pick-and-place task with a simulated Panda and a cylinder."
 what_it_does: "The example creates a cylinder in the planning scene, builds grasp and placement stages, and requests execution of a planned solution. The reviewed demo uses mock hardware."
 version: "0.1.0"

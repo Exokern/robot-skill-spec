@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://exokern.github.io/robot-skill-spec/schema/robot_skill.schema.json
 schema_version: "0.2"
 id: "org.isaaclab.franka-lift-reference"
-name: "Isaac Lab — Franka Lift"
+name: "Isaac Lab: Franka Lift"
 summary: "A simulation task for learning to lift an object with a Franka Panda. This reference covers the task definition and PPO training configuration."
 what_it_does: "Isaac-Lift-Franka defines the simulated scene, observations, relative joint actions and reward terms. The upstream RSL-RL configuration describes how to train a policy for that environment."
 version: "0.1.0"

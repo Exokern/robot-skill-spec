@@ -2,6 +2,13 @@
 
 All notable semantic changes to the Robot Skill Spec will be documented here.
 
+## 0.3.1 · 2026-12-22
+
+- The validator now explains a mistake in a plain sentence, for example `hardware_tested says lab_tested, but no evidence is linked`. The technical path follows on the next line. The exit codes are unchanged. Scripts that read the old wording need an update.
+- A YAML mistake now names the line. A file that cannot be opened has its own message.
+- Every example and the template in the README start with a schema line. Editors with YAML support then suggest fields and mark mistakes.
+- The schema is unchanged.
+
 ## 0.3.0 · 2026-12-21
 
 - Added the optional `success_criterion` field, independent measurement rules and source lineage. The folding template demonstrates the format.
