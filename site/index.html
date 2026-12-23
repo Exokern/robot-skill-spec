@@ -36,7 +36,7 @@
         document.querySelector('meta[name="theme-color"]').content = dark ? "#171717" : "#ffffff";
       })();
     </script>
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
   </head>
   <body>
     <a class="skip" href="#manifest-explorer">Skip to examples</a>
@@ -70,7 +70,7 @@
           <p>“Tested on hardware.” Where is the evidence?</p>
           <p>One YAML file says what a robot skill needs and what was really tested. The validator rejects claims without evidence.</p>
         </div>
-        <div class="illustration" aria-hidden="true"><svg width="440" height="440" viewBox="0 0 440 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="illustration" data-run aria-hidden="true"><svg viewBox="89 74 262 292" preserveAspectRatio="xMaxYMid" fill="none" xmlns="http://www.w3.org/2000/svg">
           <g>
           <path d="M90 290L220 214.9L350 290L220 365.1L90 290Z" fill="var(--bg)" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
           <path opacity="0.45" d="M122.5 271.2L252.5 346.3" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--graphic-stroke)"/>
@@ -96,6 +96,9 @@
           <path d="M187.5 168.8V131.2L252.5 168.8V131.2" stroke-width="2" stroke-linecap="square" vector-effect="non-scaling-stroke" stroke="var(--signal)"/>
           <path d="M256.5 127.2H248.5V135.2H256.5V127.2Z" fill="var(--signal)"/>
           </g>
+          <path class="run" pathLength="1" d="M90 290L220 365.1L350 290"/>
+          <path class="run" pathLength="1" d="M90 220L220 295.1L350 220"/>
+          <path class="run" pathLength="1" d="M90 150L220 225.1L350 150L220 74.9L90 150"/>
           </svg></div>
       </div>
       <noscript><p>Enable JavaScript for examples or <a href="https://github.com/Exokern/robot-skill-spec/tree/main/examples">browse on GitHub</a>.</p></noscript>
@@ -159,7 +162,7 @@
           </div>
         </article>
       </section>
-      <details id="quickstart">
+      <details id="quickstart" data-reveal>
         <summary>Validate locally <span class="plus" aria-hidden="true"></span></summary>
         <div class="body">
           <p>You need Node.js 20 or newer. The validator reads the file and runs no robot software.</p>
@@ -172,20 +175,53 @@
     </main>
     <footer>
       <div class="wrap foot">
-        <a href="https://github.com/Exokern" class="brand"><img src="exokern.svg" alt="EXOKERN on GitHub" width="123" height="20"></a>
-        <div class="links">
-          <a href="https://github.com/Exokern/birch/tree/main/store">Used by BIRCH <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
-          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md">Format guide <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
-          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/CONTRIBUTING.md">Contribute <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
-          <a href="https://github.com/Exokern/robot-skill-spec/blob/main/LICENSE">Apache 2.0 <svg class="icon external" aria-hidden="true"><use href="#external"/></svg></a>
-        </div>
-        <div class="themes" role="group" aria-label="Color theme">
-          <button type="button" data-theme-option="system">System</button>
-          <button type="button" data-theme-option="light">Light</button>
-          <button type="button" data-theme-option="dark">Dark</button>
+        <a class="signet" href="https://exokern.com/" aria-label="EXOKERN"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M0.504 17.92H4.172C7.8182 17.92 11.3151 16.4716 13.8933 13.8933C16.4716 11.3151 17.92 7.8182 17.92 4.172V0.504C17.92 0.370331 17.9731 0.242137 18.0676 0.147618C18.1621 0.0530998 18.2903 0 18.424 0L27.496 0C27.6297 0 27.7579 0.0530998 27.8524 0.147618C27.9469 0.242137 28 0.370331 28 0.504V9.576C28 9.70967 27.9469 9.83786 27.8524 9.93238C27.7579 10.0269 27.6297 10.08 27.496 10.08H23.828C20.1818 10.08 16.6849 11.5284 14.1067 14.1067C11.5284 16.6849 10.08 20.1818 10.08 23.828V27.496C10.08 27.6297 10.0269 27.7579 9.93238 27.8524C9.83786 27.9469 9.70967 28 9.576 28H0.504C0.370331 28 0.242137 27.9469 0.147618 27.8524C0.0530998 27.7579 0 27.6297 0 27.496V18.424C0 18.2903 0.0530998 18.1621 0.147618 18.0676C0.242137 17.9731 0.370331 17.92 0.504 17.92Z"/></svg></a>
+        <p class="statement">Open tools for people who get robots to work.</p>
+        <nav class="groups" aria-label="Footer">
+          <div>
+            <p id="footer-projects">Projects</p>
+            <ul aria-labelledby="footer-projects">
+              <li><a href="https://github.com/Exokern/birch">BIRCH</a></li>
+              <li><a href="https://exokern.github.io/awesome-ros2-robot-drivers/">ROS 2 Drivers</a></li>
+              <li><a href="https://exokern.github.io/robot-skill-spec/" aria-current="page">Robot Skill Spec</a></li>
+            </ul>
+          </div>
+          <div>
+            <p id="footer-resources">Resources</p>
+            <ul aria-labelledby="footer-resources">
+              <li><a href="https://github.com/Exokern/robot-skill-spec/blob/main/docs/manifest-anatomy.md">Format guide</a></li>
+              <li><a href="https://github.com/Exokern/birch/tree/main/store">Used by BIRCH</a></li>
+              <li><a href="https://github.com/Exokern/robot-skill-spec/blob/main/CONTRIBUTING.md">Contribute</a></li>
+              <li><a href="https://github.com/Exokern/robot-skill-spec/blob/main/LICENSE">Apache 2.0</a></li>
+            </ul>
+          </div>
+          <div>
+            <p id="footer-exokern">EXOKERN</p>
+            <ul aria-labelledby="footer-exokern">
+              <li><a href="https://skills.exokern.com/">Open tools</a></li>
+              <li><a href="https://exokern.com/">exokern.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <p id="footer-legal">Legal</p>
+            <ul aria-labelledby="footer-legal">
+              <li><a href="https://exokern.com/legal">Legal notice</a></li>
+              <li><a href="https://exokern.com/legal/terms">Terms</a></li>
+              <li><a href="https://exokern.com/legal/privacy">Privacy</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="base">
+          <div class="themes" role="group" aria-label="Color theme">
+            <button type="button" data-theme-option="system">System</button>
+            <button type="button" data-theme-option="light">Light</button>
+            <button type="button" data-theme-option="dark">Dark</button>
+          </div>
+          <a class="github" href="https://github.com/Exokern" aria-label="EXOKERN on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
         </div>
       </div>
     </footer>
-    <script type="module" src="app.js?v=3"></script>
+    <script type="module" src="shell.js?v=4"></script>
+    <script type="module" src="app.js?v=4"></script>
   </body>
 </html>
